@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
-import { FileText, MapPin, Briefcase, GraduationCap, Settings, Edit3, HeartHandshake, CheckCircle2, AlertTriangle, ShieldAlert, Bot, MailWarning } from "lucide-react"
+import { FileText, MapPin, Briefcase, GraduationCap, Settings, Edit3, HeartHandshake, CheckCircle2, AlertTriangle, ShieldAlert, Bot, MailWarning, Heart, Clock } from "lucide-react"
 import { db } from "@/servicos/firebase"
 import { doc, getDoc, setDoc } from "firebase/firestore"
 import { deleteUser, sendEmailVerification } from "firebase/auth"
+import { buscarInteressesPorUsuario, formatarDataRelativa, InteresseComVaga } from "@/servicos/vagas"
 
 export default function Perfil() {
   const router = useRouter()
@@ -27,8 +28,10 @@ export default function Perfil() {
     conclusao: "",
     habilidades: "",
     cidade: "",
-    telefone: ""
+    telefone: "",
+    areasInteresse: [] as string[]
   })
+  const [interesses, setInteresses] = React.useState<InteresseComVaga[]>([])
   const [isSaving, setIsSaving] = React.useState(false)
   const [saveSuccess, setSaveSuccess] = React.useState(false)
 
@@ -45,13 +48,16 @@ export default function Perfil() {
           setCvData(prev => ({ ...prev, ...(d.data() as any) }))
         }
       }).catch(e => console.error("Erro ao puxar curriculo:", e))
+
+      // Buscar interesses
+      buscarInteressesPorUsuario(user.uid).then(setInteresses).catch(console.error)
     }
   }, [user])
 
   const TABS = [
     { id: "geral", label: "Visão Geral", icon: UserIcon },
     { id: "curriculo", label: "Meu Currículo", icon: FileText },
-    { id: "vagas", label: "Vagas Salvas", icon: Briefcase },
+    { id: "interesses", label: "Meus Interesses", icon: Heart },
   ]
 
   const handleLogout = () => {
@@ -112,8 +118,11 @@ export default function Perfil() {
 
   if (user === null) return <div className="min-h-screen bg-[var(--background)]"></div>
 
-  const filledFields = Object.values(cvData).filter(v => v !== "").length
-  const profileCompletion = Math.min(100, Math.max(10, Math.round((filledFields / 8) * 100)))
+  const filledFields = Object.entries(cvData).filter(([k, v]) => {
+    if (k === 'areasInteresse') return Array.isArray(v) && v.length > 0
+    return v !== ""
+  }).length
+  const profileCompletion = Math.min(100, Math.max(10, Math.round((filledFields / 9) * 100)))
 
   return (
     <div className="min-h-screen bg-[var(--background)] pt-8 pb-20 px-4">
@@ -411,6 +420,41 @@ export default function Perfil() {
                     />
                   </div>
 
+                  {/* Áreas de Interesse */}
+                  <div>
+                    <label className="text-sm font-bold text-[var(--foreground)] mb-3 block flex items-center gap-2">
+                      <Heart className="w-4 h-4 text-rose-500" /> Áreas de Interesse
+                    </label>
+                    <p className="text-xs text-[var(--color-neutral-base)] mb-3">Selecione as áreas que mais combinam com você. Isso melhora seu Match Score nas vagas.</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {["Primeiro Emprego", "Administrativo", "Logística", "Tecnologia", "Vendas", "Atendimento", "Outro"].map((area) => {
+                        const isSelected = cvData.areasInteresse?.includes(area)
+                        return (
+                          <label key={area} className={`flex items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all text-sm font-medium ${
+                            isSelected
+                              ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                              : "border-[var(--border-color)] text-[var(--color-neutral-base)] hover:border-[var(--color-primary)]/30"
+                          }`}>
+                            <input
+                              type="checkbox"
+                              className="hidden"
+                              checked={isSelected}
+                              onChange={() => {
+                                setCvData(prev => ({
+                                  ...prev,
+                                  areasInteresse: isSelected
+                                    ? prev.areasInteresse.filter(a => a !== area)
+                                    : [...prev.areasInteresse, area]
+                                }))
+                              }}
+                            />
+                            {area}
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </div>
+
                   <div className="pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row justify-between items-center gap-4">
                     <span className="text-sm text-[var(--color-neutral-base)] flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Nenhuma experiência prévia não te desclassifica.
@@ -432,20 +476,60 @@ export default function Perfil() {
             </motion.div>
           )}
 
-          {activeTab === "vagas" && (
+          {activeTab === "interesses" && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-              <div className="glass-panel p-12 text-center rounded-3xl border border-[var(--border-color)] flex flex-col items-center justify-center min-h-[400px]">
-                <div className="w-24 h-24 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full flex items-center justify-center mb-6 shadow-inner">
-                  <Briefcase className="w-12 h-12" />
+              {interesses.length > 0 ? (
+                <>
+                  <p className="text-[var(--color-neutral-base)] font-medium">Vagas em que você demonstrou interesse ({interesses.length})</p>
+                  {interesses.map((interesse, i) => (
+                    <motion.div
+                      key={interesse.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[var(--color-primary)]/30 transition-colors"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-black text-xl shrink-0">
+                          {interesse.vagaEmpresa?.charAt(0) || "?"}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-[var(--foreground)]">{interesse.vagaTitulo || "Vaga"}</h4>
+                          <p className="text-sm text-[var(--color-neutral-base)]">{interesse.vagaEmpresa || "Empresa"}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1 text-xs text-[var(--color-neutral-base)]">
+                          <Clock className="w-3.5 h-3.5" /> {formatarDataRelativa(interesse.criadoEm)}
+                        </span>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
+                          interesse.status === 'contatado' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          : interesse.status === 'visualizado' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        }`}>
+                          {interesse.status}
+                        </span>
+                        <Link href={`/vagas/${interesse.vagaId}`}>
+                          <Button variant="outline" size="sm" className="rounded-lg">Ver Vaga</Button>
+                        </Link>
+                      </div>
+                    </motion.div>
+                  ))}
+                </>
+              ) : (
+                <div className="glass-panel p-12 text-center rounded-3xl border border-[var(--border-color)] flex flex-col items-center justify-center min-h-[400px]">
+                  <div className="w-24 h-24 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full flex items-center justify-center mb-6 shadow-inner">
+                    <Heart className="w-12 h-12" />
+                  </div>
+                  <h3 className="text-3xl font-display font-bold text-[var(--foreground)] mb-4">Nenhum interesse ainda</h3>
+                  <p className="text-[var(--color-neutral-base)] max-w-md mx-auto mb-8 text-lg font-medium leading-relaxed">
+                    Quando você demonstrar interesse em vagas, elas aparecerão aqui para você acompanhar.
+                  </p>
+                  <Link href="/vagas">
+                    <Button size="lg" className="rounded-full px-10 h-14 font-bold bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 shadow-xl border-none text-white">Explorar Oportunidades</Button>
+                  </Link>
                 </div>
-                <h3 className="text-3xl font-display font-bold text-[var(--foreground)] mb-4">Ainda é cedo...</h3>
-                <p className="text-[var(--color-neutral-base)] max-w-md mx-auto mb-8 text-lg font-medium leading-relaxed">
-                  Parece que você ainda não favoritou nem aplicou para nenhuma vaga. Que tal explorar agora e achar a sua porta de entrada?
-                </p>
-                <Link href="/vagas">
-                  <Button size="lg" className="rounded-full px-10 h-14 font-bold bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 shadow-xl border-none text-white">Explorar Oportunidades</Button>
-                </Link>
-              </div>
+              )}
             </motion.div>
           )}
         </div>

@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
-import { LayoutDashboard, Briefcase, Users, Settings, LogOut, ShieldAlert } from "lucide-react"
+import { LayoutDashboard, Briefcase, Users, Settings, LogOut, ShieldAlert, PlusCircle } from "lucide-react"
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -30,6 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const menu = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/vagas", label: "Gestão de Vagas", icon: Briefcase },
+    { href: "/admin/vagas/nova", label: "Nova Vaga", icon: PlusCircle },
     { href: "/admin/usuarios", label: "Usuários", icon: Users },
   ]
 

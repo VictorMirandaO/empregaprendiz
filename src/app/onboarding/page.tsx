@@ -2,20 +2,54 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/Button"
-import { Check, ArrowRight } from "lucide-react"
+import { Check, ArrowRight, Search, Sparkles } from "lucide-react"
+import { useAuth } from "@/contextos/AuthContext"
+import { db } from "@/servicos/firebase"
+import { doc, setDoc } from "firebase/firestore"
 
 const stepsCount = 4
+const AREAS = ["Primeiro Emprego", "Administrativo", "Tecnologia", "Vendas", "Atendimento", "Logística", "Outro"]
 
 export default function Onboarding() {
   const router = useRouter()
+  const { user } = useAuth()
   const [step, setStep] = React.useState(1)
+  const [selectedAreas, setSelectedAreas] = React.useState<string[]>([])
+  const [escolaridade, setEscolaridade] = React.useState("")
+  const [saving, setSaving] = React.useState(false)
 
   const progress = (step / stepsCount) * 100
 
-  const handleNext = () => {
+  const toggleArea = (area: string) => {
+    setSelectedAreas(prev =>
+      prev.includes(area) ? prev.filter(a => a !== area) : [...prev, area]
+    )
+  }
+
+  const saveOnboardingData = async () => {
+    if (!user || !db) return
+    setSaving(true)
+    try {
+      await setDoc(doc(db, "curriculos", user.uid), {
+        areasInteresse: selectedAreas,
+        ...(escolaridade ? { curso: escolaridade } : {}),
+        visivelParaEmpresas: true,
+      }, { merge: true })
+    } catch (e) {
+      console.error("Erro ao salvar onboarding:", e)
+    }
+    setSaving(false)
+  }
+
+  const handleNext = async () => {
     if (step < stepsCount) {
+      // Save data when leaving step 2 or 3
+      if (step === 2 || step === 3) {
+        await saveOnboardingData()
+      }
       setStep(step + 1)
     } else {
       router.push("/perfil")
@@ -37,7 +71,7 @@ export default function Onboarding() {
           </button>
         </div>
         <div className="h-2 w-full bg-[var(--color-neutral-base)]/20 rounded-full overflow-hidden">
-          <motion.div 
+          <motion.div
             className="h-full bg-[var(--color-primary)]"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
@@ -59,7 +93,7 @@ export default function Onboarding() {
             >
               <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">Um pouco sobre você</h2>
               <p className="text-[var(--color-neutral-base)] mb-6">Preencha seus dados básicos pra gente se conhecer.</p>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-[var(--foreground)] mb-1 block">Data de Nascimento</label>
@@ -86,16 +120,29 @@ export default function Onboarding() {
               className="w-full glass-panel p-8 rounded-3xl border border-[var(--border-color)]"
             >
               <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">O que você busca?</h2>
-              <p className="text-[var(--color-neutral-base)] mb-6">Selecione as áreas que mais combinam com você.</p>
-              
+              <p className="text-[var(--color-neutral-base)] mb-6">Selecione as áreas que mais combinam com você. Isso ajuda a encontrar vagas ideais.</p>
+
               <div className="grid grid-cols-2 gap-3">
-                {["Primeiro Emprego", "Administrativo", "Tecnologia", "Vendas", "Atendimento", "Logística", "Outro"].map((area, i) => (
-                  <label key={i} className="flex items-center justify-center p-3 rounded-xl border border-[var(--border-color)] cursor-pointer hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5 transition-colors group">
-                    <input type="checkbox" className="hidden" />
-                    <span className="text-sm font-medium text-[var(--foreground)] group-has-[:checked]:text-[var(--color-primary)]">{area}</span>
-                  </label>
-                ))}
+                {AREAS.map((area, i) => {
+                  const isSelected = selectedAreas.includes(area)
+                  return (
+                    <label
+                      key={i}
+                      onClick={() => toggleArea(area)}
+                      className={`flex items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all text-sm font-medium ${
+                        isSelected
+                          ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                          : "border-[var(--border-color)] text-[var(--foreground)] hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5"
+                      }`}
+                    >
+                      {area}
+                    </label>
+                  )
+                })}
               </div>
+              {selectedAreas.length > 0 && (
+                <p className="text-xs text-[var(--color-primary)] mt-3 font-medium">{selectedAreas.length} área{selectedAreas.length > 1 ? "s" : ""} selecionada{selectedAreas.length > 1 ? "s" : ""}</p>
+              )}
             </motion.div>
           )}
 
@@ -109,11 +156,24 @@ export default function Onboarding() {
             >
               <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">Escolaridade</h2>
               <p className="text-[var(--color-neutral-base)] mb-6">Muitas vagas de Aprendiz exigem estar matriculado.</p>
-              
+
               <div className="space-y-3">
                 {["Ensino Médio Incompleto", "Ensino Médio Completo", "Ensino Superior Incompleto"].map((status, i) => (
-                  <label key={i} className="flex items-center p-4 rounded-xl border border-[var(--border-color)] cursor-pointer hover:border-[var(--color-primary)] transition-colors">
-                    <input type="radio" name="escolaridade" className="mr-3 w-4 h-4 accent-[var(--color-primary)]" />
+                  <label
+                    key={i}
+                    className={`flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      escolaridade === status
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
+                        : "border-[var(--border-color)] hover:border-[var(--color-primary)]/30"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="escolaridade"
+                      checked={escolaridade === status}
+                      onChange={() => setEscolaridade(status)}
+                      className="mr-3 w-4 h-4 accent-[var(--color-primary)]"
+                    />
                     <span className="text-sm font-medium text-[var(--foreground)]">{status}</span>
                   </label>
                 ))}
@@ -133,15 +193,30 @@ export default function Onboarding() {
                 <Check className="w-8 h-8" />
               </div>
               <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">Tudo pronto!</h2>
-              <p className="text-[var(--color-neutral-base)] mb-6">Seu perfil está configurado. Agora você já pode criar o seu currículo e buscar vagas.</p>
+              <p className="text-[var(--color-neutral-base)] mb-4">
+                Seu perfil está no <strong>Banco de Talentos</strong>! Empresas parceiras do SEST SENAT podem te encontrar.
+              </p>
+              <div className="flex items-start gap-3 bg-[var(--color-primary)]/5 p-4 rounded-xl border border-[var(--color-primary)]/10 text-left w-full">
+                <Sparkles className="w-5 h-5 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                <p className="text-sm text-[var(--color-neutral-base)]">
+                  <strong className="text-[var(--foreground)]">Dica:</strong> Complete seu currículo no perfil para aumentar suas chances. Quanto mais completo, melhor o Match Score com as vagas.
+                </p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="w-full mt-8 flex justify-end">
-          <Button onClick={handleNext} className="gap-2 px-8">
-            {step === stepsCount ? "Ir para o Perfil" : "Continuar"}
-            {step !== stepsCount && <ArrowRight className="w-4 h-4" />}
+        <div className="w-full mt-8 flex justify-end gap-3">
+          {step === 4 && (
+            <Link href="/vagas">
+              <Button variant="outline" className="gap-2 px-6">
+                <Search className="w-4 h-4" /> Explorar Vagas
+              </Button>
+            </Link>
+          )}
+          <Button onClick={handleNext} disabled={saving} className="gap-2 px-8">
+            {saving ? "Salvando..." : step === stepsCount ? "Ir para o Perfil" : "Continuar"}
+            {step !== stepsCount && !saving && <ArrowRight className="w-4 h-4" />}
           </Button>
         </div>
       </div>

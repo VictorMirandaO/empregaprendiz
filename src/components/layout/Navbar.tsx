@@ -16,7 +16,7 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Início", icon: Search },
-    { href: "/vagas", label: "Vagas", icon: Search },
+    { href: "/vagas", label: "Explorar", icon: Search },
     { href: "/como-funciona", label: "Como Funciona", icon: Info },
     { href: "/assistente", label: "Assistente IA", icon: Bot },
   ]
