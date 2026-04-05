@@ -1,65 +1,276 @@
-import Image from "next/image";
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { ArrowRight, Briefcase, GraduationCap, Sparkles, Bot, CheckCircle2, ChevronRight, PlayCircle, Landmark } from "lucide-react"
+import { Button } from "@/components/ui/Button"
+
+const floatingAnimation = {
+  y: ["-10px", "10px"],
+  transition: {
+    duration: 3,
+    repeat: Infinity,
+    repeatType: "reverse" as const,
+    ease: "easeInOut" as const
+  }
+}
 
 export default function Home() {
+  const { scrollYProgress } = useScroll()
+  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
+  const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.95])
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex flex-col min-h-screen bg-[var(--background)]">
+      {/* Hero Section */}
+      <motion.section 
+        style={{ opacity, scale }}
+        className="relative pt-32 pb-20 px-4 md:pt-40 md:pb-32 overflow-hidden flex flex-col items-center justify-center text-center"
+      >
+        {/* Background Gradients */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-[var(--color-primary)]/10 to-transparent blur-[100px] -z-10 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-tl from-[var(--color-accent)]/10 to-transparent blur-[80px] -z-10 pointer-events-none" />
+        
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5 text-[var(--color-primary)] font-medium text-sm mb-8 backdrop-blur-md transition-all duration-500 hover:border-t-pink-500 hover:border-r-purple-500 hover:border-b-[var(--color-primary)] hover:border-l-cyan-500 hover:shadow-[0_0_20px_rgba(200,100,255,0.3)] cursor-default group"
+        >
+          <Landmark className="w-4 h-4 group-hover:text-purple-500 transition-colors duration-300" />
+          <span className="group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:via-purple-500 group-hover:to-[var(--color-primary)] transition-all duration-500">
+            Iniciativa SEST SENAT Serra Verde • MG
+          </span>
+        </motion.div>
+
+        <motion.h1 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="font-display text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-[var(--foreground)] max-w-5xl mx-auto leading-[1.1]"
+        >
+          A plataforma do seu{" "}
+          <span className="relative whitespace-nowrap">
+            <span className="absolute -inset-1 bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)] opacity-20 blur-lg rounded-full"></span>
+            <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">
+              Primeiro Emprego
+            </span>
+          </span>
+        </motion.h1>
+
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mt-8 text-lg md:text-2xl text-[var(--color-neutral-base)] max-w-3xl mx-auto font-medium"
+        >
+          Conectamos você às melhores vagas de Jovem Aprendiz e Estágio, com uma linguagem que você entende e um processo que realmente funciona.
+        </motion.p>
+
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="mt-12 flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-lg mx-auto"
+        >
+          <Link href="/vagas" className="w-full sm:w-auto">
+            <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
+              Ver vagas disponíveis
+            </Button>
+          </Link>
+          <Link href="/cadastro" className="w-full sm:w-auto">
+            <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
+              Criar perfil grátis
+            </Button>
+          </Link>
+        </motion.div>
+
+        {/* Elemento flutuante decorativo (Simulação do Assistant) */}
+        <motion.div 
+          animate={floatingAnimation}
+          className="absolute hidden lg:flex items-center gap-3 p-4 glass-panel rounded-2xl top-1/4 left-10 transform -rotate-6 border border-[var(--color-primary)]/20 shadow-xl"
+        >
+          <div className="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white">
+            <Bot className="w-5 h-5" />
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-bold text-[var(--foreground)]">Apre IA</p>
+            <p className="text-xs text-[var(--color-neutral-base)]">Posso te ajudar com o currículo?</p>
+          </div>
+        </motion.div>
+
+        <motion.div 
+          animate={floatingAnimation}
+          transition={{ delay: 1, ...floatingAnimation.transition }}
+          className="absolute hidden lg:flex items-center gap-3 p-4 glass-panel rounded-2xl bottom-1/4 right-10 transform rotate-3 border border-[var(--color-accent)]/20 shadow-xl"
+        >
+          <div className="w-10 h-10 rounded-full bg-[var(--color-accent)] flex items-center justify-center text-white">
+            <Briefcase className="w-5 h-5" />
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-bold text-[var(--foreground)]">Nova Vaga</p>
+            <p className="text-xs text-[var(--color-neutral-base)]">Jovem Aprendiz Administrativo</p>
+          </div>
+        </motion.div>
+      </motion.section>
+
+      {/* Seção Vantagens (Por que usar?) */}
+      <section className="py-24 px-4 bg-black/[0.02] dark:bg-white/[0.02] border-y border-[var(--border-color)] overflow-hidden">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-display font-bold text-[var(--foreground)] mb-6">
+              A diferença do Emprega Aprendiz
+            </h2>
+            <p className="text-xl text-[var(--color-neutral-base)] max-w-2xl mx-auto">
+              Projetado do zero para as necessidades de quem está começando, sem as linguagens complexas de plataformas tradicionais.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                icon: CheckCircle2,
+                title: "Foco 100% no Iniciante",
+                desc: "Não pedimos experiência prévia. Todas as vagas aqui são para quem quer aprender e dar o primeiro passo.",
+                color: "text-emerald-500",
+                bg: "bg-emerald-500/10",
+                border: "border-emerald-500/20"
+              },
+              {
+                icon: Bot,
+                title: "Assistência de IA (Apre)",
+                desc: "Uma IA focada em te ajudar com direitos trabalhistas, dicas corporativas e entrevistas reais. Sem julgamentos.",
+                color: "text-[var(--color-primary)]",
+                bg: "bg-[var(--color-primary)]/10",
+                border: "border-[var(--color-primary)]/20"
+              },
+              {
+                icon: GraduationCap,
+                title: "Currículo Prático em 1 Clique",
+                desc: "Seu perfil gera seu currículo em PDF formatado no padrão que os RHs gostam. Sem precisar usar o Word.",
+                color: "text-[var(--color-accent)]",
+                bg: "bg-[var(--color-accent)]/10",
+                border: "border-[var(--color-accent)]/20"
+              }
+            ].map((feature, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`p-8 rounded-3xl border ${feature.border} bg-[var(--background)] hover:shadow-xl transition-all duration-300 group`}
+              >
+                <div className={`w-14 h-14 rounded-2xl ${feature.bg} ${feature.color} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                  <feature.icon className="w-7 h-7" />
+                </div>
+                <h3 className="text-2xl font-bold text-[var(--foreground)] mb-4">{feature.title}</h3>
+                <p className="text-[var(--color-neutral-base)] text-lg leading-relaxed">
+                  {feature.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Jornada do Usuário (Baseada no Prompt) */}
+      <section className="py-24 px-4 bg-[var(--background)]">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col md:flex-row gap-16 items-center">
+            
+            <div className="w-full md:w-1/2 space-y-8">
+              <div>
+                <h2 className="text-3xl md:text-5xl font-display font-bold text-[var(--foreground)] mb-6 leading-tight">
+                  Como funciona na prática?
+                </h2>
+                <p className="text-xl text-[var(--color-neutral-base)]">
+                  Uma jornada feita para te levar da curiosidade à contratação da forma mais suave possível.
+                </p>
+              </div>
+
+              <div className="space-y-6 relative">
+                {/* Linha vertical conectora */}
+                <div className="absolute left-[23px] top-10 bottom-10 w-0.5 bg-[var(--border-color)]"></div>
+
+                {[
+                  { title: "Descoberta", desc: "Você entende a plataforma, lê dicas e tira dúvidas com a Apre sem precisar se cadastrar." },
+                  { title: "Onboarding Simplificado", desc: "Cria seu perfil em 5 passos rápidos. Pergunta seu interesse, não seus defeitos." },
+                  { title: "Match de Vagas", desc: "O sistema te mostra vagas que fazem sentido pro seu momento e local." },
+                  { title: "Candidatura", desc: "Com 1 clique você envia seu perfil ou baixa o PDF focado no primeiro emprego." }
+                ].map((step, i) => (
+                  <motion.div 
+                    key={i}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                    className="flex gap-6 relative z-10"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-[var(--background)] border-2 border-[var(--color-primary)] text-[var(--color-primary)] flex items-center justify-center font-bold text-lg shrink-0">
+                      {i + 1}
+                    </div>
+                    <div className="pt-2">
+                      <h4 className="text-xl font-bold text-[var(--foreground)] mb-2">{step.title}</h4>
+                      <p className="text-[var(--color-neutral-base)]">{step.desc}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <div className="w-full md:w-1/2">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                className="relative rounded-3xl overflow-hidden glass-panel border border-[var(--border-color)] p-4 shadow-2xl"
+              >
+                <div className="aspect-[4/5] bg-slate-100 dark:bg-slate-800 rounded-2xl overflow-hidden relative group">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors z-10">
+                    <PlayCircle className="w-16 h-16 text-white opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all cursor-pointer" />
+                  </div>
+                  {/* Placeholder for platform demo video/image */}
+                  <div className="w-full h-full bg-gradient-to-br from-[var(--color-primary)]/20 to-transparent flex items-center justify-center">
+                     <span className="text-[var(--foreground)]/50 font-medium">Demonstração da Plataforma</span>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Final */}
+      <section className="py-24 px-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[var(--color-primary)] text-white">
+          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+        </div>
+        
+        <div className="max-w-4xl mx-auto relative z-10 text-center">
+          <h2 className="text-4xl md:text-6xl font-display font-bold mb-6 text-white text-balance">
+            Pronto para dar o primeiro passo?
+          </h2>
+          <p className="text-xl md:text-2xl text-white/80 mb-10 max-w-2xl mx-auto">
+            Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora.
           </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/cadastro">
+              <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-bold bg-white text-blue-900 border-none hover:bg-zinc-100 transition-colors shadow-xl">
+                Criar Perfil Grátis
+              </Button>
+            </Link>
+            <Link href="/como-funciona">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 text-lg border-2 border-white !text-white hover:bg-white/10 bg-transparent font-bold">
+                Entender mais
+              </Button>
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
     </div>
-  );
+  )
 }

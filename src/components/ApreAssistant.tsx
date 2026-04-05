@@ -1,0 +1,172 @@
+"use client"
+
+import * as React from "react"
+import { Bot, X, Send, User } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+
+type Message = {
+  role: "user" | "assistant"
+  content: string
+}
+
+export function ApreAssistant() {
+  const [isOpen, setIsOpen] = React.useState(false)
+  const [messages, setMessages] = React.useState<Message[]>([
+    { role: "assistant", content: "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" }
+  ])
+  const [input, setInput] = React.useState("")
+  const [isLoading, setIsLoading] = React.useState(false)
+  const messagesEndRef = React.useRef<HTMLDivElement>(null)
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  }
+
+  React.useEffect(() => {
+    if (isOpen) scrollToBottom()
+  }, [messages, isOpen])
+
+  const handleSend = async (text: string) => {
+    if (!text.trim() || isLoading) return
+
+    const userMsg = text.trim()
+    setInput("")
+    setMessages(prev => [...prev, { role: "user", content: userMsg }])
+    setIsLoading(true)
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userMsg })
+      })
+      const data = await res.json()
+
+      setMessages(prev => [...prev, { role: "assistant", content: data.reply }])
+    } catch (error) {
+      setMessages(prev => [...prev, { role: "assistant", content: "Desculpe, tive um probleminha para responder agora." }])
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const suggestions = [
+    "O que é Jovem Aprendiz?",
+    "Como montar meu currículo?",
+    "Direitos do Aprendiz"
+  ]
+
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className={`fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-accent)] text-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-50 ${isOpen ? 'scale-0' : 'scale-100'}`}
+        aria-label="Falar com o Apre"
+      >
+        <Bot className="w-7 h-7" />
+      </button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-6 right-6 w-[350px] sm:w-[400px] h-[600px] max-h-[80vh] flex flex-col glass-panel rounded-3xl border border-[var(--border-color)] shadow-2xl z-50 overflow-hidden"
+          >
+            {/* Header */}
+            <div className="bg-[var(--color-primary)] p-4 flex items-center justify-between text-white">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                  <Bot className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-bold font-display leading-tight">Apre</h3>
+                  <p className="text-xs text-blue-100">Assistente IA</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsOpen(false)}
+                className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                aria-label="Fechar janela"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Chat Messages */}
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-[var(--background)]/50">
+              {messages.map((msg, idx) => (
+                <div key={idx} className={`flex max-w-[85%] ${msg.role === 'user' ? 'self-end justify-end' : 'self-start justify-start'}`}>
+                  {msg.role === 'assistant' && (
+                    <div className="w-6 h-6 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex shrink-0 items-center justify-center mr-2 mt-1">
+                      <Bot className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className={`p-3 rounded-2xl text-sm leading-relaxed ${
+                    msg.role === 'user' 
+                      ? 'bg-[var(--color-primary)] text-white rounded-tr-sm' 
+                      : 'bg-black/5 dark:bg-white/10 text-[var(--foreground)] rounded-tl-sm'
+                  }`}>
+                    {msg.content}
+                  </div>
+                </div>
+              ))}
+              {isLoading && (
+                <div className="self-start flex items-center gap-2 max-w-[85%] ml-8">
+                  <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/10 flex gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-neutral-base)] animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-neutral-base)] animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-neutral-base)] animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Suggestions */}
+            {messages.length === 1 && (
+              <div className="px-4 pb-2 flex flex-wrap gap-2">
+                {suggestions.map((sug, i) => (
+                  <button 
+                    key={i}
+                    onClick={() => handleSend(sug)}
+                    className="text-xs font-medium text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1.5 rounded-full hover:bg-[var(--color-primary)]/20 transition-colors text-left"
+                  >
+                    {sug}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Input */}
+            <div className="p-3 border-t border-[var(--border-color)] bg-[var(--background)]">
+              <form 
+                className="flex items-center gap-2 relative"
+                onSubmit={e => {
+                  e.preventDefault()
+                  handleSend(input)
+                }}
+              >
+                <input 
+                  type="text" 
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  placeholder="Escreva sua dúvida..." 
+                  className="w-full h-12 rounded-full pl-4 pr-12 bg-black/5 dark:bg-white/5 border border-transparent focus:border-[var(--color-primary)] outline-none text-[var(--foreground)] text-sm transition-colors"
+                />
+                <button 
+                  type="submit"
+                  disabled={!input.trim() || isLoading}
+                  className="absolute right-1 w-10 h-10 flex items-center justify-center rounded-full bg-[var(--color-primary)] text-white hover:scale-105 disabled:opacity-50 transition-all"
+                >
+                  <Send className="w-4 h-4 ml-1" />
+                </button>
+              </form>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}

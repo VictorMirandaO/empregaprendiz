@@ -1,0 +1,173 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Search, Info, Bot, User, Menu, X, Settings, LogOut } from "lucide-react"
+import { ThemeToggle } from "@/components/ThemeToggle"
+import { Button } from "@/components/ui/Button"
+import { motion, AnimatePresence } from "framer-motion"
+import { useAuth } from "@/contextos/AuthContext"
+
+export function Navbar() {
+  const pathname = usePathname()
+  const [isOpen, setIsOpen] = React.useState(false)
+  const { user, logOut } = useAuth()
+
+  const navLinks = [
+    { href: "/", label: "Início", icon: Search },
+    { href: "/vagas", label: "Vagas", icon: Search },
+    { href: "/como-funciona", label: "Como Funciona", icon: Info },
+    { href: "/assistente", label: "Assistente IA", icon: Bot },
+  ]
+
+  return (
+    <>
+      <div className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 w-full">
+        <motion.nav 
+          initial={{ y: -50, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          className="glass-panel flex items-center justify-between px-4 py-3 rounded-full w-full max-w-5xl shadow-sm transition-all border-b-0"
+        >
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-3 group px-2">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-lg shadow-[0_4px_10px_rgba(37,99,235,0.3)] group-hover:scale-105 group-hover:rotate-3 transition-transform">
+              EA
+            </div>
+            <span className="font-display font-bold text-[var(--foreground)] hidden sm:block tracking-tight text-lg">
+              Emprega Aprendiz
+            </span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-2 px-1">
+            <div className="flex bg-black/[0.03] dark:bg-white/[0.03] rounded-full p-1.5 border border-black/5 dark:border-white/5">
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`relative px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                      isActive 
+                        ? "text-white bg-[var(--color-primary)] shadow-md" 
+                        : "text-[var(--color-neutral-base)] hover:text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link href="/configuracoes" className="hidden sm:flex p-2 rounded-full text-[var(--color-neutral-base)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              <Settings className="w-5 h-5" />
+            </Link>
+            
+            <div className="hidden sm:block">
+              {user ? (
+                <div className="relative group">
+                   <button className="flex items-center gap-2 px-1 py-1 pr-3 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] hover:bg-black/10 transition-colors">
+                      <img src={user.photoURL || "/default-avatar.png"} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+                      <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{user.displayName || "Aprendiz"}</span>
+                   </button>
+                   {/* Dropdown Menu */}
+                   <div className="absolute right-0 mt-2 w-56 py-2 bg-[var(--surface)] border border-[var(--border-color)] shadow-2xl rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                      <div className="px-4 py-2 border-b border-[var(--border-color)] mb-2">
+                        <p className="text-sm font-bold text-[var(--foreground)] truncate">{user.displayName}</p>
+                        <p className="text-xs text-[var(--color-neutral-base)] truncate">{user.email}</p>
+                      </div>
+                      <Link href="/perfil" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-primary)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
+                        <User className="w-4 h-4" /> Meu Perfil
+                      </Link>
+                      <button onClick={logOut} className="w-full flex items-center gap-3 px-4 py-2 mt-1 hover:bg-red-500/10 text-red-500 transition-colors text-sm font-medium text-left">
+                        <LogOut className="w-4 h-4" /> Sair da Conta
+                      </button>
+                   </div>
+                </div>
+              ) : (
+                <Link href="/entrar">
+                  <Button variant="primary" size="sm" className="gap-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white border-0 shadow-md">
+                    <User className="w-4 h-4" />
+                    <span>Entrar</span>
+                  </Button>
+                </Link>
+              )}
+            </div>
+            {/* Mobile Menu Toggle */}
+            <button 
+              className="md:hidden p-2 rounded-full bg-black/5 dark:bg-white/5 text-[var(--foreground)] hover:bg-black/10 transition-colors"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Abrir menu"
+            >
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </motion.nav>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed inset-x-4 top-24 z-40 glass-panel border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-6 flex flex-col gap-2 md:hidden shadow-2xl"
+          >
+            <div className="mb-4 pb-4 border-b border-border">
+               <span className="font-display font-bold text-[var(--foreground)] text-lg">Menu</span>
+            </div>
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href
+              const Icon = link.icon
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className={`flex items-center gap-4 px-4 py-4 rounded-2xl font-semibold transition-colors ${
+                    isActive
+                      ? "bg-[var(--color-primary)] text-white shadow-md"
+                      : "text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5 bg-black/[0.02] dark:bg-white/[0.02]"
+                  }`}
+                >
+                  <Icon className="w-5 h-5 opacity-80" />
+                  {link.label}
+                </Link>
+              )
+            })}
+            <div className="mt-4 pt-4 border-t border-border flex flex-col gap-2">
+              <Link href="/configuracoes" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-black/5 text-[var(--foreground)] font-semibold transition-colors">
+                <Settings className="w-5 h-5 opacity-80" /> Configurações de Acessibilidade
+              </Link>
+              
+              {user ? (
+                <>
+                  <Link href="/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-semibold transition-colors">
+                    <User className="w-5 h-5" /> Acessar Meu Perfil
+                  </Link>
+                  <button onClick={() => { setIsOpen(false); logOut(); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-500 font-semibold text-left transition-colors">
+                    <LogOut className="w-5 h-5" /> Sair
+                  </button>
+                </>
+              ) : (
+                <Link href="/entrar" onClick={() => setIsOpen(false)}>
+                  <Button className="w-full justify-center h-12 text-base bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white shadow-lg">
+                    Entrar na minha conta
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
