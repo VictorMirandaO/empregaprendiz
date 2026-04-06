@@ -76,12 +76,12 @@ export default function Home() {
         >
           <Link href="/vagas" className="w-full sm:w-auto">
             <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
-              Ver vagas disponíveis
+              Ver vagas
             </Button>
           </Link>
           <Link href="/cadastro" className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              Criar perfil grátis
+              Criar perfil
             </Button>
           </Link>
         </motion.div>
@@ -109,8 +109,8 @@ export default function Home() {
             <Briefcase className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-bold text-[var(--foreground)]">Nova Vaga</p>
-            <p className="text-xs text-[var(--color-neutral-base)]">Jovem Aprendiz Administrativo</p>
+            <p className="text-sm font-bold text-[var(--foreground)]">Emprega Aprendiz</p>
+            <p className="text-xs text-[var(--color-neutral-base)]">Uma oportunidade pra você começar</p>
           </div>
         </motion.div>
       </motion.section>
