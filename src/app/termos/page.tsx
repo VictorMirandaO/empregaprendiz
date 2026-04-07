@@ -3,28 +3,52 @@
 import * as React from "react"
 import { Shield, FileText, Lock, Bot, AlertTriangle, BookOpen } from "lucide-react"
 import { motion } from "framer-motion"
+import Link from "next/link"
 
 export default function TermosPage() {
   const sections = [
     {
       icon: Lock,
       title: "1. Sua Privacidade em Primeiro Lugar (LGPD)",
-      content: "O Emprega Aprendiz, nascido no SEST SENAT Serra Verde, coleta apenas as informações essenciais para conectar você, jovem, às oportunidades de Primeira Oportunidade. Seus dados (como nome, escolaridade e contato) ficam criptografados e jamais serão comercializados ou expostos fora do contexto de recrutamento."
+      content: (
+        <>
+          O Emprega Aprendiz coleta apenas informações essenciais para conectar você, jovem, às referidas oportunidades de Primeira Oportunidade. Seus dados ficam criptografados e jamais serão comercializados. Entenda seus direitos consultando a{' '}
+          <a href="https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd" target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] font-bold hover:underline">
+            Lei Geral de Proteção de Dados (LGPD)
+          </a>{' '}
+          ou leia nossa{' '}
+          <Link href="/privacidade" className="text-[var(--color-accent)] font-bold hover:underline">
+            Política de Privacidade Detalhada
+          </Link>.
+        </>
+      )
     },
     {
       icon: Bot,
       title: "2. Nossa Inteligência Artificial (Apre)",
-      content: "Nossa parceira virtual 'Apre' é alimentada por tecnologias avançadas do Google. O objetivo dela é orientar, encorajar e tirar dúvidas. No entanto, por segurança estrutural, recomendamos: NUNCA compartilhe senhas, dados bancários, números de documentos completos (RG/CPF/CNH) diretamente no chat com a IA."
+      content: (
+        <>
+          Nossa parceira virtual 'Apre' é alimentada por tecnologias avançadas do Google. O objetivo dela é orientar, encorajar e tirar dúvidas. No entanto, por segurança estrutural, recomendamos: NUNCA compartilhe senhas, dados bancários, números de documentos completos (RG/CPF/CNH) diretamente no chat com a IA.
+        </>
+      )
     },
     {
       icon: AlertTriangle,
       title: "3. Transparência das Vagas",
-      content: "Trabalhamos duro para trazer oportunidades reais. Porém, as publicações de vagas, exigências e o processo de contratação final são de total responsabilidade das empresas parceiras. Nós somos a 'ponte', mas a entrevista e a aprovação dependem do alinhamento entre você e a empresa."
+      content: (
+        <>
+          Trabalhamos duro para trazer oportunidades reais. Porém, as publicações de vagas, exigências e o processo de contratação final são de total responsabilidade das empresas parceiras. Nós somos a ponte, mas o sucesso da contratação depende do alinhamento entre você e os requisitos da empresa.
+        </>
+      )
     },
     {
       icon: BookOpen,
       title: "4. Propósito Sustentável",
-      content: "Esta é uma plataforma desenvolvida com fins socioeducativos para a Competição de Inovação 2026. Todo código, arquitetura e inteligência foram desenhados por alunos para alunos, mirando a democratização do acesso digital ao mercado de trabalho formal."
+      content: (
+        <>
+          Esta é uma plataforma desenvolvida com fins socioeducativos para a Competição de Inovação 2026. Todo código, arquitetura e inteligência foram desenhados por alunos visando a democratização do acesso digital ao mercado de trabalho formal, com apoio integral do SEST SENAT Serra Verde.
+        </>
+      )
     }
   ]
 
@@ -57,7 +81,7 @@ export default function TermosPage() {
                    whileInView={{ opacity: 1, x: 0 }}
                    viewport={{ once: true }}
                    transition={{ delay: idx * 0.1, duration: 0.5 }}
-                   className="glass-panel p-8 md:p-10 rounded-[2rem] border border-[var(--border-color)] group hover:border-[var(--color-primary)]/40 transition-colors bg-white/50 dark:bg-slate-900/50"
+                   className="glass-panel p-8 md:p-10 rounded-[2rem] border border-[var(--border-color)] group hover:border-[var(--color-primary)]/40 transition-colors bg-[var(--surface)]/50"
                  >
                    <div className="flex items-start gap-6">
                       <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">

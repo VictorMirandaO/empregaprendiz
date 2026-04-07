@@ -1,18 +1,18 @@
 "use client"
 
 import * as React from "react"
-import { HelpCircle, Mail, MessageSquare } from "lucide-react"
+import { HelpCircle, Mail, MessageSquare, Phone, Instagram, Linkedin } from "lucide-react"
 
 export default function SuportePage() {
   return (
-    <div className="min-h-screen bg-[var(--background)] pt-8 pb-20 px-4">
-      <div className="max-w-3xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[var(--background)] pt-24 pb-20 px-4">
+      <div className="max-w-4xl mx-auto space-y-12">
         <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-5xl font-display font-bold text-[var(--foreground)] mb-4">
+          <h1 className="text-4xl md:text-5xl font-display font-bold text-[var(--foreground)] mb-4">
             Como podemos ajudar?
           </h1>
           <p className="text-[var(--color-neutral-base)] text-lg">
-            Encontre respostas ou entre em contato com a equipe SEST SENAT.
+            Encontre respostas, fale com a equipe SEST SENAT ou acesse nossas redes.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ export default function SuportePage() {
             <p className="text-[var(--color-neutral-base)] mb-6">
               Nossa inteligência artificial pode te ajudar em segundos com dúvidas sobre a plataforma, estágios e currículos.
             </p>
-            <button className="bg-[var(--color-primary)] text-white px-6 py-2.5 rounded-full font-medium w-full mt-auto">
+            <button className="bg-[var(--color-primary)] text-white px-6 py-2.5 rounded-full font-medium w-full mt-auto hover:bg-[var(--color-primary-hover)] transition-colors">
               Abrir Assistente
             </button>
           </div>
@@ -38,12 +38,42 @@ export default function SuportePage() {
             <p className="text-[var(--color-neutral-base)] mb-6">
               Para empresas que desejam publicar vagas, ou suporte técnico mais complexo, fale com nossa equipe.
             </p>
-            <a href="mailto:contato@empregaaprendiz.com" className="bg-[var(--foreground)] text-[var(--background)] px-6 py-2.5 rounded-full font-medium w-full mt-auto block text-center">
+            <a href="mailto:contato@empregaaprendiz.com" className="bg-[var(--foreground)] hover:bg-[var(--color-neutral-dark)] text-[var(--background)] px-6 py-2.5 rounded-full font-medium w-full mt-auto block text-center transition-colors">
               contato@empregaaprendiz.com
             </a>
           </div>
         </div>
 
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-[var(--color-primary)]/50 transition-colors group cursor-pointer">
+            <div className="w-12 h-12 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
+               <Phone className="w-6 h-6" />
+            </div>
+            <div>
+               <p className="font-bold text-[var(--foreground)] group-hover:text-green-500 transition-colors">WhatsApp</p>
+               <span className="flex text-sm text-[var(--color-neutral-base)]">(31) 99999-9999</span>
+            </div>
+          </div>
+          <div className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-pink-500/50 transition-colors group cursor-pointer">
+            <div className="w-12 h-12 rounded-full bg-pink-500/10 text-pink-500 flex items-center justify-center shrink-0">
+               <Instagram className="w-6 h-6" />
+            </div>
+            <div>
+               <p className="font-bold text-[var(--foreground)] group-hover:text-pink-500 transition-colors">Instagram</p>
+               <span className="flex text-sm text-[var(--color-neutral-base)]">@emprega.aprendiz</span>
+            </div>
+          </div>
+          <div className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-blue-500/50 transition-colors group cursor-pointer">
+            <div className="w-12 h-12 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+               <Linkedin className="w-6 h-6" />
+            </div>
+            <div>
+               <p className="font-bold text-[var(--foreground)] group-hover:text-blue-500 transition-colors">LinkedIn</p>
+               <span className="flex text-sm text-[var(--color-neutral-base)]">Emprega Aprendiz</span>
+            </div>
+          </div>
+        </div>
+        
       </div>
     </div>
   )

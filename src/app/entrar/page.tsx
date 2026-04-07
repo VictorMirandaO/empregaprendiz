@@ -10,13 +10,32 @@ import { motion } from "framer-motion"
 
 export default function Entrar() {
   const router = useRouter()
-  const { signInWithGoogle, user } = useAuth()
+  const { signInWithGoogle, signIn, user } = useAuth()
   
+  const [email, setEmail] = React.useState("")
+  const [senha, setSenha] = React.useState("")
+  const [erro, setErro] = React.useState("")
+  const [loading, setLoading] = React.useState(false)
+
   React.useEffect(() => {
     if (user) {
       router.push("/perfil")
     }
   }, [user, router])
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErro("")
+    setLoading(true)
+    try {
+      await signIn(email, senha)
+      // user object will update in useEffect, pushing to /perfil
+    } catch (err: any) {
+      setErro("Credenciais inválidas. Verifique seu e-mail e senha.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col pt-24 px-4 bg-[var(--background)]">
@@ -66,21 +85,30 @@ export default function Entrar() {
               </div>
             </div>
 
-            <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); alert("Integração E-mail/Senha a seguir"); }}>
+            <form className="flex flex-col gap-3" onSubmit={handleEmailLogin}>
+              {erro && (
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm mb-1 text-center font-medium">
+                  {erro}
+                </div>
+              )}
               <input 
                 type="email" 
                 placeholder="Seu e-mail" 
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
                 required
               />
               <input 
                 type="password" 
                 placeholder="Sua senha" 
+                value={senha}
+                onChange={e => setSenha(e.target.value)}
                 className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
                 required
               />
-              <Button type="submit" variant="primary" className="w-full h-12 mt-2">
-                Entrar
+              <Button type="submit" disabled={loading} variant="primary" className="w-full h-12 mt-2 py-0 border-none bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-lg transition-all font-bold">
+                {loading ? "Verificando..." : "Entrar"}
               </Button>
             </form>
           </div>

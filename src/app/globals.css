@@ -50,3 +50,33 @@ body {
     @apply backdrop-blur-xl bg-white/70 dark:bg-[#0F172A]/70 border border-slate-200/50 dark:border-slate-800/50 shadow-sm;
   }
 }
+
+/* Accessibility overrides */
+html[data-contrast="high"] {
+  --background: #000000;
+  --foreground: #FFFFFF;
+  --surface: #111111;
+  --border-color: #FFFFFF;
+  --color-primary: #FFFF00;
+  --color-accent: #00FFFF;
+}
+html[data-contrast="high"].dark {
+  --background: #000000;
+  --foreground: #FFFFFF;
+  --surface: #111111;
+  --color-primary: #FFFF00;
+  --color-accent: #00FFFF;
+}
+
+html[data-colorblind="true"] {
+  filter: contrast(1.1) saturate(1.4) hue-rotate(-5deg);
+}
+
+html[data-reduced-motion="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-font-size="Pequeno"] { font-size: 14px; }
+html[data-font-size="Médio"] { font-size: 16px; }
+html[data-font-size="Grande"] { font-size: 18px; }

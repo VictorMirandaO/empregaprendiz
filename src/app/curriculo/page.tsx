@@ -21,18 +21,21 @@ export default function Curriculo() {
     setNavExpanded(false)
     setIsGenerating(true)
     try {
-      const html2pdf = (await import('html2pdf.js')).default;
+      const html2pdfModule = await import('html2pdf.js');
+      const html2pdf = html2pdfModule.default || html2pdfModule;
       const element = document.getElementById('cv-element')
       const opt = {
-        margin: 0,
+        margin: 5,
         filename: `Curriculo_Jovem_Aprendiz_${user?.displayName?.replace(/\s+/g, '_') || 'EA'}.pdf`,
-        image: { type: 'jpeg' as const, quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        image: { type: 'jpeg' as const, quality: 1 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
       }
       await html2pdf().set(opt).from(element!).save()
     } catch(e) {
-      console.error(e)
+      console.error("Erro ao gerar PDF:", e)
+      // Fallback em caso de falha da biblioteca:
+      window.print()
     } finally {
       setIsGenerating(false)
     }
@@ -50,7 +53,8 @@ export default function Curriculo() {
       status: "",
       conclusao: ""
     },
-    habilidades: [] as string[]
+    habilidades: [] as string[],
+    areasInteresse: [] as string[]
   })
 
   React.useEffect(() => {
@@ -70,7 +74,8 @@ export default function Curriculo() {
               status: data.status || "",
               conclusao: data.conclusao || ""
             },
-            habilidades: data.habilidades ? data.habilidades.split(",").map((s:string) => s.trim()).filter(Boolean) : []
+            habilidades: data.habilidades ? (Array.isArray(data.habilidades) ? data.habilidades : data.habilidades.split(",").map((s:string) => s.trim()).filter(Boolean)) : [],
+            areasInteresse: data.areasInteresse || []
           }))
         }
       })
@@ -258,6 +263,22 @@ export default function Curriculo() {
               {cvData.habilidades.map((hab, i) => (
                 <span key={i} className="px-3 py-1 bg-slate-100 text-slate-800 rounded-sm text-xs font-semibold uppercase tracking-wide border border-slate-200">
                   {hab}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Áreas de Interesse */}
+        {cvData.areasInteresse.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-200 pb-2">
+              Áreas de Interesse
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {cvData.areasInteresse.map((area, i) => (
+                <span key={i} className="px-3 py-1 bg-blue-50 text-blue-800 rounded-sm text-xs font-semibold uppercase tracking-wide border border-blue-200">
+                  {area}
                 </span>
               ))}
             </div>

@@ -60,7 +60,7 @@ export function ApreAssistant() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-accent)] text-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-50 ${isOpen ? 'scale-0' : 'scale-100'}`}
+        className={`fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-accent)] text-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-40 ${isOpen ? 'scale-0' : 'scale-100'}`}
         aria-label="Falar com o Apre"
       >
         <Bot className="w-7 h-7" />
@@ -72,7 +72,7 @@ export function ApreAssistant() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 w-[350px] sm:w-[400px] h-[600px] max-h-[80vh] flex flex-col glass-panel rounded-3xl border border-[var(--border-color)] shadow-2xl z-50 overflow-hidden"
+            className="fixed bottom-6 right-6 w-[350px] sm:w-[400px] h-[500px] max-h-[calc(100vh-100px)] flex flex-col glass-panel rounded-3xl border border-[var(--border-color)] shadow-2xl z-40 overflow-hidden"
           >
             {/* Header */}
             <div className="bg-[var(--color-primary)] p-4 flex items-center justify-between text-white">
@@ -158,9 +158,10 @@ export function ApreAssistant() {
                 <button 
                   type="submit"
                   disabled={!input.trim() || isLoading}
+                  aria-label="Enviar mensagem"
                   className="absolute right-1 w-10 h-10 flex items-center justify-center rounded-full bg-[var(--color-primary)] text-white hover:scale-105 disabled:opacity-50 transition-all"
                 >
-                  <Send className="w-4 h-4 ml-1" />
+                  <Send className="w-4 h-4" />
                 </button>
               </form>
             </div>
