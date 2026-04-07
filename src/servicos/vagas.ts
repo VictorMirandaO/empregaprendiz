@@ -4,13 +4,10 @@ import {
   getDoc,
   getDocs,
   addDoc,
-  setDoc,
   updateDoc,
   deleteDoc,
   query,
   where,
-  orderBy,
-  limit,
   increment,
   serverTimestamp,
   Timestamp,
@@ -89,11 +86,16 @@ export async function buscarVagasAtivas(): Promise<Vaga[]> {
   try {
     const q = query(
       collection(db, "vagas"),
-      where("ativa", "==", true),
-      orderBy("criadaEm", "desc")
+      where("ativa", "==", true)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Vaga));
+    const vagas = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Vaga));
+    // Sort client-side to avoid needing composite Firestore index
+    return vagas.sort((a, b) => {
+      const tA = a.criadaEm?.toMillis?.() ?? 0;
+      const tB = b.criadaEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
   } catch (error) {
     console.error("Erro ao buscar vagas ativas:", error);
     return [];
@@ -103,9 +105,13 @@ export async function buscarVagasAtivas(): Promise<Vaga[]> {
 export async function buscarTodasVagas(): Promise<Vaga[]> {
   if (!db) return [];
   try {
-    const q = query(collection(db, "vagas"), orderBy("criadaEm", "desc"));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Vaga));
+    const snapshot = await getDocs(collection(db, "vagas"));
+    const vagas = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Vaga));
+    return vagas.sort((a, b) => {
+      const tA = a.criadaEm?.toMillis?.() ?? 0;
+      const tB = b.criadaEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
   } catch (error) {
     console.error("Erro ao buscar todas as vagas:", error);
     return [];
@@ -233,11 +239,15 @@ export async function buscarInteressesPorVaga(
   try {
     const q = query(
       collection(db, "interesses"),
-      where("vagaId", "==", vagaId),
-      orderBy("criadoEm", "desc")
+      where("vagaId", "==", vagaId)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Interesse));
+    const lista = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Interesse));
+    return lista.sort((a, b) => {
+      const tA = a.criadoEm?.toMillis?.() ?? 0;
+      const tB = b.criadoEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
   } catch (error) {
     console.error("Erro ao buscar interesses por vaga:", error);
     return [];
@@ -251,13 +261,17 @@ export async function buscarInteressesPorUsuario(
   try {
     const q = query(
       collection(db, "interesses"),
-      where("userId", "==", userId),
-      orderBy("criadoEm", "desc")
+      where("userId", "==", userId)
     );
     const snapshot = await getDocs(q);
     const interesses = snapshot.docs.map(
       (d) => ({ id: d.id, ...d.data() } as InteresseComVaga)
     );
+    interesses.sort((a, b) => {
+      const tA = a.criadoEm?.toMillis?.() ?? 0;
+      const tB = b.criadoEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
 
     // Enriquecer com dados da vaga
     for (const interesse of interesses) {
@@ -294,15 +308,16 @@ export async function buscarUltimosInteresses(
 ): Promise<InteresseComVaga[]> {
   if (!db) return [];
   try {
-    const q = query(
-      collection(db, "interesses"),
-      orderBy("criadoEm", "desc"),
-      limit(limite)
-    );
-    const snapshot = await getDocs(q);
+    const snapshot = await getDocs(collection(db, "interesses"));
     const interesses = snapshot.docs.map(
       (d) => ({ id: d.id, ...d.data() } as InteresseComVaga)
     );
+    interesses.sort((a, b) => {
+      const tA = a.criadoEm?.toMillis?.() ?? 0;
+      const tB = b.criadoEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
+    interesses.splice(limite); // limit client-side
 
     for (const interesse of interesses) {
       const vaga = await buscarVagaPorId(interesse.vagaId);

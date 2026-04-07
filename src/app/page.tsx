@@ -258,7 +258,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/cadastro">
-              <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
+              <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
                 Criar Perfil Grátis
               </Button>
             </Link>

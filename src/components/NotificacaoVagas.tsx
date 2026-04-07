@@ -23,8 +23,10 @@ export function NotificacaoVagas() {
   const [toast, setToast] = React.useState<ToastData | null>(null)
   const [visible, setVisible] = React.useState(false)
 
+  const userUid = user?.uid
+
   React.useEffect(() => {
-    if (!user || !db) return
+    if (!userUid || !db) return
 
     // Checar se já foi dispensado recentemente (24h)
     const dismissed = localStorage.getItem(STORAGE_KEY)
@@ -33,10 +35,13 @@ export function NotificacaoVagas() {
       if (Date.now() - ts < 24 * 60 * 60 * 1000) return
     }
 
+    let cancelled = false
+
     async function checkNotifications() {
       try {
         // Checar perfil
-        const cvSnap = await getDoc(doc(db!, "curriculos", user!.uid))
+        const cvSnap = await getDoc(doc(db!, "curriculos", userUid!))
+        if (cancelled) return
         const cvData = cvSnap.exists() ? cvSnap.data() : null
 
         const camposPreenchidos = cvData
@@ -50,31 +55,31 @@ export function NotificacaoVagas() {
             link: "/perfil",
             linkText: "Completar Perfil",
           })
-          setTimeout(() => setVisible(true), 2000) // delay discreto
+          setTimeout(() => { if (!cancelled) setVisible(true) }, 2000)
           return
         }
 
         // Checar vagas novas compatíveis
         const vagas = await buscarVagasAtivas()
-        if (vagas.length > 0) {
-          const areasUsuario: string[] = cvData?.areasInteresse || []
-          const cidadeUsuario = cvData?.cidade?.toLowerCase() || ""
+        if (cancelled || vagas.length === 0) return
 
-          const vagaCompativel = vagas.find(vaga => {
-            if (areasUsuario.length > 0 && areasUsuario.some(a => a.toLowerCase() === vaga.area?.toLowerCase())) return true
-            if (cidadeUsuario && vaga.cidade?.toLowerCase().includes(cidadeUsuario.split(",")[0]?.trim())) return true
-            return false
+        const areasUsuario: string[] = cvData?.areasInteresse || []
+        const cidadeUsuario = cvData?.cidade?.toLowerCase() || ""
+
+        const vagaCompativel = vagas.find(vaga => {
+          if (areasUsuario.length > 0 && areasUsuario.some(a => a.toLowerCase() === vaga.area?.toLowerCase())) return true
+          if (cidadeUsuario && vaga.cidade?.toLowerCase().includes(cidadeUsuario.split(",")[0]?.trim())) return true
+          return false
+        })
+
+        if (vagaCompativel && !cancelled) {
+          setToast({
+            type: "nova_vaga",
+            message: `Nova vaga "${vagaCompativel.titulo}" em ${vagaCompativel.cidade} combina com seu perfil!`,
+            link: `/vagas/${vagaCompativel.id}`,
+            linkText: "Ver Vaga",
           })
-
-          if (vagaCompativel) {
-            setToast({
-              type: "nova_vaga",
-              message: `Nova vaga "${vagaCompativel.titulo}" em ${vagaCompativel.cidade} combina com seu perfil!`,
-              link: `/vagas/${vagaCompativel.id}`,
-              linkText: "Ver Vaga",
-            })
-            setTimeout(() => setVisible(true), 3000)
-          }
+          setTimeout(() => { if (!cancelled) setVisible(true) }, 3000)
         }
       } catch (e) {
         console.error("Erro ao checar notificações:", e)
@@ -82,7 +87,9 @@ export function NotificacaoVagas() {
     }
 
     checkNotifications()
-  }, [user])
+
+    return () => { cancelled = true }
+  }, [userUid])
 
   const dismiss = () => {
     setVisible(false)
