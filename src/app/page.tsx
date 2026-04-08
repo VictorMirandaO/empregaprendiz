@@ -5,6 +5,7 @@ import Link from "next/link"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { ArrowRight, Briefcase, GraduationCap, Sparkles, Bot, CheckCircle2, ChevronRight, PlayCircle, Landmark } from "lucide-react"
 import { Button } from "@/components/ui/Button"
+import { useAuth } from "@/contextos/AuthContext"
 
 const floatingAnimation = {
   y: ["-10px", "10px"],
@@ -17,6 +18,7 @@ const floatingAnimation = {
 }
 
 export default function Home() {
+  const { user } = useAuth()
   const { scrollYProgress } = useScroll()
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
   const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.95])
@@ -79,9 +81,9 @@ export default function Home() {
               Ver vagas
             </Button>
           </Link>
-          <Link href="/cadastro" className="w-full sm:w-auto">
+          <Link href={user ? "/curriculo" : "/cadastro"} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              Criar perfil
+              {user ? "Acessar currículo" : "Criar perfil"}
             </Button>
           </Link>
         </motion.div>
