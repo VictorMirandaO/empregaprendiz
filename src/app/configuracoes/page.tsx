@@ -86,7 +86,7 @@ export default function ConfiguracoesPage() {
                <Undo2 className="w-4 h-4" /> Resetar
              </button>
              <button onClick={detectSystemPref} className="px-4 py-2 text-sm font-semibold rounded-lg bg-black/5 dark:bg-white/5 text-[var(--foreground)] hover:bg-black/10 transition flex items-center gap-2">
-               Detectar Sistema
+               Padrão do Dispositivo
              </button>
            </div>
         </motion.div>
@@ -110,8 +110,8 @@ export default function ConfiguracoesPage() {
 
                <div className="flex items-center justify-between pt-6 border-t border-[var(--border-color)]">
                  <div>
-                   <strong className="text-[var(--foreground)] block">Alto Contraste</strong>
-                   <span className="text-sm text-[var(--color-neutral-base)]">Aumenta o contraste das cores</span>
+                   <strong className="text-[var(--foreground)] block">Modo Daltônico</strong>
+                   <span className="text-sm text-[var(--color-neutral-base)]">Ajuste visuais adaptados</span>
                  </div>
                  <button 
                    onClick={() => setHighContrast(!highContrast)}
@@ -123,8 +123,8 @@ export default function ConfiguracoesPage() {
 
                <div className="flex items-center justify-between pt-6 border-t border-[var(--border-color)]">
                  <div>
-                   <strong className="text-[var(--foreground)] block">Modo Daltônico</strong>
-                   <span className="text-sm text-[var(--color-neutral-base)]">Ajuste visuais adaptados</span>
+                   <strong className="text-[var(--foreground)] block">Alto Contraste</strong>
+                   <span className="text-sm text-[var(--color-neutral-base)]">Aumenta o contraste das cores</span>
                  </div>
                  <button 
                    onClick={() => setColorblind(!colorblind)}
@@ -194,7 +194,7 @@ export default function ConfiguracoesPage() {
             onClick={saveSettings}
             className="h-14 px-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center gap-2 hover:bg-[var(--color-primary)]/90 transition-colors shadow-lg"
           >
-            <Save className="w-5 h-5" /> Salvar Alterações
+            <Save className="w-5 h-5" /> Salvar Preferências
           </button>
         </motion.div>
 
