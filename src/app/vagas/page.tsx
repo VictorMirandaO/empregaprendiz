@@ -289,7 +289,7 @@ export default function ExplorarVagas() {
 
                     <div className="w-full md:w-auto flex flex-col items-end justify-center shrink-0 mt-4 md:mt-0">
                       <Link href={`/vagas/${vaga.id}`} className="w-full md:w-auto">
-                        <Button className="w-full md:w-auto h-12 md:h-14 px-8 rounded-xl font-bold bg-[var(--foreground)] text-[var(--background)] hover:bg-[var(--color-primary)] hover:text-white transition-colors">
+                        <Button className="w-full md:w-auto h-12 md:h-14 px-8 rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20">
                           Ver Detalhes
                         </Button>
                       </Link>
