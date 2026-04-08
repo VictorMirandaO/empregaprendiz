@@ -24,8 +24,8 @@ Font.register({
 // Estilos Estruturais Básicos (Cores são todas injetadas pelas props do Template)
 const s = StyleSheet.create({
   page: { flexDirection: "row", fontSize: 9 },
-  sidebarBase: { padding: 24, paddingTop: 36, display: "flex", flexDirection: "col" as const },
-  mainBase: { padding: 28, paddingTop: 36, display: "flex", flexDirection: "col" as const },
+  sidebarBase: { padding: 24, paddingTop: 36, display: "flex", flexDirection: "column" as const },
+  mainBase: { padding: 28, paddingTop: 36, display: "flex", flexDirection: "column" as const },
   duploCol1: { width: "35%", borderRightWidth: 1, paddingRight: 16 },
   duploCol2: { width: "65%", paddingLeft: 16 },
   tag: {
@@ -39,7 +39,7 @@ const s = StyleSheet.create({
   rowItem: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
   nivelBar: { flexDirection: "row", gap: 2 },
   nivelDot: { width: 6, height: 6, borderRadius: 3, marginLeft: 2 },
-  headerTopo: { padding: 24, paddingVertical: 36, alignItems: "center", textAlign: "center", flexDirection: "col" as const },
+  headerTopo: { padding: 24, paddingVertical: 36, alignItems: "center", textAlign: "center", flexDirection: "column" as const },
   contactRow: { flexDirection: "row", gap: 12, justifyContent: "center", flexWrap: "wrap" },
   contactLine: { flexDirection: "row", gap: 12, flexWrap: "wrap", marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1 },
 });
@@ -206,7 +206,7 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
                  {exp.descricao && <Text style={{ fontSize: 8.5, color: cores.text, lineHeight: 1.5 }}>{exp.descricao}</Text>}
               </View>
           )) : (
-              <Text style={{ fontSize: 8.5, color: cores.textLight, fontStyle: "italic" }}>Em busca da primeira experiência profissional.</Text>
+              <Text style={{ fontSize: 8.5, color: cores.textLight, opacity: 0.8 }}>Em busca da primeira experiência profissional.</Text>
           )}
        </View>
      </View>
@@ -214,7 +214,7 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
 
   return (
     <Document title={`Currículo - ${nome}`} author="Emprega Aprendiz" subject="Currículo Profissional">
-      <Page size="A4" style={[s.page, { fontFamily: fonte, backgroundColor: cores.background, flexDirection: isTop ? "col" : "row" }]}>
+      <Page size="A4" style={[s.page, { fontFamily: fonte, backgroundColor: cores.background, flexDirection: isTop ? "column" : "row" }]}>
         
         {/* TOP HEADER */}
         {isTop && (
