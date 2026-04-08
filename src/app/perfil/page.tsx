@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
-import { FileText, MapPin, Briefcase, GraduationCap, Settings, Edit3, HeartHandshake, CheckCircle2, AlertTriangle, ShieldAlert, Bot, MailWarning, Heart, Clock } from "lucide-react"
+import { FileText, MapPin, Briefcase, Edit3, HeartHandshake, CheckCircle2, ShieldAlert, Bot, MailWarning, Heart, Clock, Download } from "lucide-react"
 import { db } from "@/servicos/firebase"
-import { doc, getDoc, setDoc } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
 import { deleteUser, sendEmailVerification } from "firebase/auth"
 import { buscarInteressesPorUsuario, formatarDataRelativa, InteresseComVaga } from "@/servicos/vagas"
+import { CurriculoEditor } from "@/components/curriculo/CurriculoEditor"
+import { CurriculoPreview } from "@/components/curriculo/CurriculoPreview"
+import { CurriculoData, CURRICULO_VAZIO, carregarCurriculo, calcularProgresso } from "@/servicos/curriculo"
 
 export default function Perfil() {
   const router = useRouter()
@@ -20,20 +23,9 @@ export default function Perfil() {
   const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState("geral")
   
-  const [cvData, setCvData] = React.useState({
-    resumo: "",
-    instituicao: "",
-    curso: "Ensino Médio",
-    status: "Cursando",
-    conclusao: "",
-    habilidades: "",
-    cidade: "",
-    telefone: "",
-    areasInteresse: [] as string[]
-  })
+  const [cvData, setCvData] = React.useState<CurriculoData>(CURRICULO_VAZIO)
   const [interesses, setInteresses] = React.useState<InteresseComVaga[]>([])
-  const [isSaving, setIsSaving] = React.useState(false)
-  const [saveSuccess, setSaveSuccess] = React.useState(false)
+  const [showPreview, setShowPreview] = React.useState(false)
 
   React.useEffect(() => {
     if (user === null && !showLogoutMsg) {
@@ -43,11 +35,21 @@ export default function Perfil() {
 
   React.useEffect(() => {
     if (user && db) {
-      getDoc(doc(db, "curriculos", user.uid)).then((d) => {
-        if (d.exists()) {
-          setCvData(prev => ({ ...prev, ...(d.data() as any) }))
+      carregarCurriculo(user.uid).then(data => {
+        if (data) {
+          setCvData({
+            ...data,
+            nomeCompleto: data.nomeCompleto || user.displayName || "",
+            email: data.email || user.email || "",
+          })
+        } else {
+          setCvData(prev => ({
+            ...prev,
+            nomeCompleto: user.displayName || "",
+            email: user.email || "",
+          }))
         }
-      }).catch(e => console.error("Erro ao puxar curriculo:", e))
+      })
 
       // Buscar interesses
       buscarInteressesPorUsuario(user.uid).then(setInteresses).catch(console.error)
@@ -88,19 +90,7 @@ export default function Perfil() {
     }
   }
 
-  const saveCurriculum = async () => {
-    if (!user || !db) return
-    setIsSaving(true)
-    try {
-      await setDoc(doc(db, "curriculos", user.uid), cvData, { merge: true })
-      setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 4000)
-    } catch(e) {
-      console.error("Erro ao salvar currículo", e)
-    } finally {
-      setIsSaving(false)
-    }
-  }
+  const profileCompletion = calcularProgresso(cvData)
 
   if (showLogoutMsg) {
     return (
@@ -117,12 +107,6 @@ export default function Perfil() {
   }
 
   if (user === null) return <div className="min-h-screen bg-[var(--background)]"></div>
-
-  const filledFields = Object.entries(cvData).filter(([k, v]) => {
-    if (k === 'areasInteresse') return Array.isArray(v) && v.length > 0
-    return v !== ""
-  }).length
-  const profileCompletion = Math.min(100, Math.max(10, Math.round((filledFields / 9) * 100)))
 
   return (
     <div className="min-h-screen bg-[var(--background)] pt-8 pb-20 px-4">
@@ -303,175 +287,54 @@ export default function Perfil() {
           )}
 
           {activeTab === "curriculo" && (
-            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6">
-              <div className="glass-panel p-8 md:p-10 rounded-3xl border border-[var(--border-color)]">
-                <div className="flex justify-between items-start mb-8">
-                  <div>
-                    <h2 className="text-2xl font-display font-bold text-[var(--foreground)] mb-2">Dados do Currículo</h2>
-                    <p className="text-[var(--color-neutral-base)] md:max-w-xl font-medium">
-                      O Emprega Aprendiz preenche automaticamente um PDF formal usando os dados abaixo. Preencha com cuidado.
-                    </p>
+            <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+              {/* Mobile toggle */}
+              <div className="flex gap-2 mb-4 lg:hidden">
+                <button onClick={() => setShowPreview(false)} className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-colors ${!showPreview ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--surface)] text-[var(--color-neutral-base)] border border-[var(--border-color)]'}`}>
+                  ✏️ Editar
+                </button>
+                <button onClick={() => setShowPreview(true)} className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-colors ${showPreview ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--surface)] text-[var(--color-neutral-base)] border border-[var(--border-color)]'}`}>
+                  👁️ Preview
+                </button>
+              </div>
+
+              <div className="flex gap-6">
+                {/* Editor */}
+                <div className={`flex-1 min-w-0 glass-panel p-6 md:p-8 rounded-3xl border border-[var(--border-color)] ${showPreview ? 'hidden lg:block' : ''}`}>
+                  <div className="mb-6">
+                    <h2 className="text-xl font-display font-bold text-[var(--foreground)] mb-1">Dados do Currículo</h2>
+                    <p className="text-sm text-[var(--color-neutral-base)] font-medium">Preencha seus dados. O PDF é gerado automaticamente com o que você digitar.</p>
                   </div>
-                  <div className="hidden sm:block">
-                    <span className="bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 border border-[var(--color-primary)]/20 shadow-sm">
-                      <MapPin className="w-4 h-4" /> Em Nuvem
-                    </span>
-                  </div>
+                  {user && <CurriculoEditor dados={cvData} onChange={setCvData} userId={user.uid} />}
                 </div>
 
-                <div className="space-y-6">
-                  
-                  {/* Resumo */}
-                  <div>
-                    <label className="text-sm font-bold text-[var(--foreground)] mb-2 block flex items-center gap-2">
-                      <UserIcon className="w-4 h-4 text-[var(--color-primary)]" /> Objetivo Profissional & Resumo
-                    </label>
-                    <textarea 
-                      className="w-full p-4 rounded-xl border border-[var(--border-color)] bg-black/[0.02] dark:bg-white/[0.02] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] focus:bg-[var(--surface)] transition-all h-32 resize-none shadow-sm"
-                      placeholder="Conte um pouco sobre você e por que você quer essa primeira oportunidade..."
-                      value={cvData.resumo}
-                      onChange={e => setCvData({...cvData, resumo: e.target.value})}
-                    />
-                  </div>
-                  
-                  {/* Grid de Informações Acadêmicas */}
-                  <div className="grid md:grid-cols-2 gap-6 bg-black/[0.02] dark:bg-white/[0.02] p-6 rounded-2xl border border-[var(--border-color)]">
-                    <div className="md:col-span-2">
-                      <h4 className="font-bold text-[var(--foreground)] flex items-center gap-2 border-b border-[var(--border-color)] pb-3 mb-4">
-                        <GraduationCap className="w-5 h-5 text-[var(--color-accent)]" /> 
-                        Formação Escolar
-                      </h4>
-                    </div>
-                    
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Instituição de Ensino</label>
-                      <input 
-                        type="text" 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-                        placeholder="Ex: E.E. Professor João"
-                        value={cvData.instituicao}
-                        onChange={e => setCvData({...cvData, instituicao: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Curso / Escolaridade</label>
-                      <input 
-                        type="text" 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-                        value={cvData.curso}
-                        onChange={e => setCvData({...cvData, curso: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Status Escolar</label>
-                      <select 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-[var(--color-primary)] transition-all shadow-sm cursor-pointer"
-                        value={cvData.status}
-                        onChange={e => setCvData({...cvData, status: e.target.value})}
-                      >
-                        <option value="Cursando">Cursando</option>
-                        <option value="Completo">Completo</option>
-                        <option value="Incompleto - Evasão">Incompleto ou Evasão</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Ano de Conclusão</label>
-                      <input 
-                        type="text" 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-                        placeholder="Ex: 2026"
-                        value={cvData.conclusao}
-                        onChange={e => setCvData({...cvData, conclusao: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Cidade / Região</label>
-                      <input 
-                        type="text" 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-                        placeholder="Ex: Serra Verde, MG"
-                        value={cvData.cidade}
-                        onChange={e => setCvData({...cvData, cidade: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-2 block">Telefone (opcional)</label>
-                      <input 
-                        type="text" 
-                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-                        placeholder="(99) 99999-9999"
-                        value={cvData.telefone}
-                        onChange={e => setCvData({...cvData, telefone: e.target.value})}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Habilidades */}
-                  <div>
-                    <label className="text-sm font-bold text-[var(--foreground)] mb-2 block flex items-center gap-2">
-                      <Settings className="w-4 h-4 text-purple-500" /> Habilidades Complementares
-                    </label>
-                    <input 
-                      type="text" 
-                      className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-black/[0.02] dark:bg-white/[0.02] text-[var(--foreground)] outline-none focus:border-purple-500 focus:bg-[var(--surface)] transition-all shadow-sm"
-                      placeholder="Separe por vírgulas. Ex: Pacote Office, Redes Sociais, Boa Comunicação"
-                      value={cvData.habilidades}
-                      onChange={e => setCvData({...cvData, habilidades: e.target.value})}
-                    />
-                  </div>
-
-                  {/* Áreas de Interesse */}
-                  <div>
-                    <label className="text-sm font-bold text-[var(--foreground)] mb-3 block flex items-center gap-2">
-                      <Heart className="w-4 h-4 text-rose-500" /> Áreas de Interesse
-                    </label>
-                    <p className="text-xs text-[var(--color-neutral-base)] mb-3">Selecione as áreas que mais combinam com você. Isso melhora seu Match Score nas vagas.</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {["Primeiro Emprego", "Administrativo", "Logística", "Tecnologia", "Vendas", "Atendimento", "Outro"].map((area) => {
-                        const isSelected = cvData.areasInteresse?.includes(area)
-                        return (
-                          <label key={area} className={`flex items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all text-sm font-medium ${
-                            isSelected
-                              ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                              : "border-[var(--border-color)] text-[var(--color-neutral-base)] hover:border-[var(--color-primary)]/30"
-                          }`}>
-                            <input
-                              type="checkbox"
-                              className="hidden"
-                              checked={isSelected}
-                              onChange={() => {
-                                setCvData(prev => ({
-                                  ...prev,
-                                  areasInteresse: isSelected
-                                    ? prev.areasInteresse.filter(a => a !== area)
-                                    : [...prev.areasInteresse, area]
-                                }))
-                              }}
-                            />
-                            {area}
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <span className="text-sm text-[var(--color-neutral-base)] flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4" /> Nenhuma experiência prévia não te desclassifica.
-                    </span>
-                    <div className="flex gap-3 flex-wrap justify-end">
-                      <Button onClick={saveCurriculum} disabled={isSaving} className={`gap-2 px-8 h-12 font-bold transition-all shadow-lg border-none text-white ${saveSuccess ? "bg-emerald-500 hover:bg-emerald-600" : "bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90"}`}>
-                        {saveSuccess ? <CheckCircle2 className="w-5 h-5"/> : <FileText className="w-5 h-5" />}
-                        {isSaving ? "Salvando..." : saveSuccess ? "Salvo com sucesso!" : "Salvar Dados"}
+                {/* Preview lateral (desktop) */}
+                <div className={`w-[320px] shrink-0 sticky top-28 self-start space-y-4 hidden lg:block`}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)]">Preview do PDF</h3>
+                    <Link href="/curriculo">
+                      <Button size="sm" className="gap-1.5 text-xs font-bold bg-[var(--color-primary)] text-white border-none h-8 px-3">
+                        <Download className="w-3 h-3" /> Baixar PDF
                       </Button>
-                      {saveSuccess && (
-                        <Button variant="outline" onClick={() => router.push("/curriculo")} className="gap-2 h-12 px-6 font-bold">
-                          <FileText className="w-4 h-4" /> Ver Currículo PDF
-                        </Button>
-                      )}
-                    </div>
+                    </Link>
                   </div>
+                  <CurriculoPreview dados={cvData} />
                 </div>
+
+                {/* Preview (mobile) */}
+                {showPreview && (
+                  <div className="flex-1 space-y-4 lg:hidden">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)]">Preview do PDF</h3>
+                      <Link href="/curriculo">
+                        <Button size="sm" className="gap-1.5 text-xs font-bold bg-[var(--color-primary)] text-white border-none h-8 px-3">
+                          <Download className="w-3 h-3" /> Baixar PDF
+                        </Button>
+                      </Link>
+                    </div>
+                    <CurriculoPreview dados={cvData} />
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
