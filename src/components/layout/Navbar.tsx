@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/contextos/AuthContext"
+import { NavbarLogo } from "@/components/ThemeLogo"
 
 export function Navbar() {
   const pathname = usePathname()
@@ -31,13 +32,8 @@ export function Navbar() {
           className="glass-panel flex items-center justify-between px-4 py-3 rounded-full w-full max-w-5xl shadow-sm transition-all border-b-0"
         >
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group px-2">
-            <div className="w-9 h-9 rounded-xl bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-lg shadow-[0_4px_10px_rgba(37,99,235,0.3)] group-hover:scale-105 group-hover:rotate-3 transition-transform">
-              EA
-            </div>
-            <span className="font-display font-bold text-[var(--foreground)] hidden sm:block tracking-tight text-lg">
-              Emprega Aprendiz
-            </span>
+          <Link href="/" className="flex items-center gap-3 group px-2 hover:opacity-90 transition-opacity">
+            <NavbarLogo className="h-10 w-auto" />
           </Link>
 
           {/* Desktop Nav */}

@@ -1,5 +1,6 @@
 import * as React from "react"
 import Link from "next/link"
+import { FooterLogo } from "@/components/ThemeLogo"
 
 export function Footer() {
   return (
@@ -7,13 +8,8 @@ export function Footer() {
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-[var(--border-color)] pb-12 mb-8">
         
         <div className="col-span-1 md:col-span-2 flex flex-col items-start text-left">
-          <Link href="/" className="flex items-center gap-3 mb-4 group">
-            <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-sm shadow-md">
-              EA
-            </div>
-            <span className="font-display font-bold text-xl text-[var(--foreground)] tracking-tight">
-              Emprega Aprendiz
-            </span>
+          <Link href="/" className="flex items-center gap-3 mb-6 hover:opacity-90 transition-opacity">
+            <FooterLogo className="h-12 w-auto" />
           </Link>
           <p className="text-base text-[var(--color-neutral-base)] max-w-sm mb-6 leading-relaxed">
             Uma iniciativa independente do SEST SENAT Serra Verde para democratizar o acesso transparente ao mercado de trabalho jovem.

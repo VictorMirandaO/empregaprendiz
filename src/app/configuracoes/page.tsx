@@ -110,8 +110,8 @@ export default function ConfiguracoesPage() {
 
                <div className="flex items-center justify-between pt-6 border-t border-[var(--border-color)]">
                  <div>
-                   <strong className="text-[var(--foreground)] block">Alto Contraste</strong>
-                   <span className="text-sm text-[var(--color-neutral-base)]">Aumenta o contraste das cores</span>
+                   <strong className="text-[var(--foreground)] block">Modo Daltônico</strong>
+                   <span className="text-sm text-[var(--color-neutral-base)]">Ajuste visuais adaptados</span>
                  </div>
                  <button 
                    onClick={() => setHighContrast(!highContrast)}
@@ -123,8 +123,8 @@ export default function ConfiguracoesPage() {
 
                <div className="flex items-center justify-between pt-6 border-t border-[var(--border-color)]">
                  <div>
-                   <strong className="text-[var(--foreground)] block">Modo Daltônico</strong>
-                   <span className="text-sm text-[var(--color-neutral-base)]">Ajuste visuais adaptados</span>
+                   <strong className="text-[var(--foreground)] block">Alto Contraste</strong>
+                   <span className="text-sm text-[var(--color-neutral-base)]">Aumenta o contraste das cores</span>
                  </div>
                  <button 
                    onClick={() => setColorblind(!colorblind)}
