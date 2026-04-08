@@ -86,7 +86,7 @@ export default function ConfiguracoesPage() {
                <Undo2 className="w-4 h-4" /> Resetar
              </button>
              <button onClick={detectSystemPref} className="px-4 py-2 text-sm font-semibold rounded-lg bg-black/5 dark:bg-white/5 text-[var(--foreground)] hover:bg-black/10 transition flex items-center gap-2">
-               Detectar Sistema
+               Padrão do Dispositivo
              </button>
            </div>
         </motion.div>
@@ -194,7 +194,7 @@ export default function ConfiguracoesPage() {
             onClick={saveSettings}
             className="h-14 px-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center gap-2 hover:bg-[var(--color-primary)]/90 transition-colors shadow-lg"
           >
-            <Save className="w-5 h-5" /> Salvar Alterações
+            <Save className="w-5 h-5" /> Salvar Preferências
           </button>
         </motion.div>
 
