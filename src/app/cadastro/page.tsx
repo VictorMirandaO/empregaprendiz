@@ -10,11 +10,18 @@ import { motion } from "framer-motion"
 
 export default function Cadastro() {
   const router = useRouter()
-  const { signInWithGoogle, user } = useAuth()
+  const { signInWithGoogle, signUp, user } = useAuth()
   
   const [loadingLocation, setLoadingLocation] = React.useState(false)
   const [locationPrompt, setLocationPrompt] = React.useState(false)
   const [cityField, setCityField] = React.useState("")
+
+  const [nome, setNome] = React.useState("")
+  const [email, setEmail] = React.useState("")
+  const [senha, setSenha] = React.useState("")
+  const [termos, setTermos] = React.useState(false)
+  const [loadingRegister, setLoadingRegister] = React.useState(false)
+  const [errorMsg, setErrorMsg] = React.useState("")
 
   const getApproximateLocation = async () => {
     setLoadingLocation(true)
@@ -29,6 +36,29 @@ export default function Cadastro() {
     } finally {
       setLoadingLocation(false)
       setLocationPrompt(false)
+    }
+  }
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!termos) return
+    setErrorMsg("")
+    setLoadingRegister(true)
+    
+    try {
+      await signUp(email, senha, nome)
+      router.push("/onboarding")
+    } catch (error: any) {
+      console.error(error)
+      if (error.code === 'auth/email-already-in-use') {
+        setErrorMsg("Este e-mail já está em uso.")
+      } else if (error.code === 'auth/weak-password') {
+        setErrorMsg("A senha deve ter pelo menos 6 caracteres.")
+      } else {
+        setErrorMsg("Erro ao criar conta. Tente novamente.")
+      }
+    } finally {
+      setLoadingRegister(false)
     }
   }
   
@@ -85,18 +115,27 @@ export default function Cadastro() {
             </div>
           </div>
 
-          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); router.push("/onboarding"); }}>
+          <form className="flex flex-col gap-3" onSubmit={handleRegister}>
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
+                {errorMsg}
+              </div>
+            )}
             <input 
               type="text" 
               placeholder="Nome completo" 
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
             />
             <input 
               type="email" 
               placeholder="E-mail" 
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
             {/* Input Inteligente de Localização */}
             <div className="relative">
@@ -134,17 +173,26 @@ export default function Cadastro() {
               placeholder="Criar senha" 
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
             />
             
             <div className="flex items-start gap-2 mt-2">
-              <input type="checkbox" id="terms" className="mt-1" required />
+              <input 
+                type="checkbox" 
+                id="terms" 
+                className="mt-1" 
+                required 
+                checked={termos}
+                onChange={(e) => setTermos(e.target.checked)}
+              />
               <label htmlFor="terms" className="text-xs text-[var(--color-neutral-base)]">
                 Tenho mais de 14 anos e concordo com a <Link href="/termos" className="text-[var(--color-primary)] hover:underline">Política de Privacidade</Link>.
               </label>
             </div>
 
-            <Button type="submit" variant="primary" className="w-full h-12 mt-2">
-              Criar conta
+            <Button type="submit" variant="primary" className="w-full h-12 mt-2" disabled={loadingRegister}>
+              {loadingRegister ? "Criando conta..." : "Criar conta"}
             </Button>
           </form>
         </div>

@@ -6,6 +6,8 @@ import {
   onAuthStateChanged, 
   signInWithPopup, 
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   signOut as firebaseSignOut
 } from "firebase/auth"
 import { auth, googleProvider } from "@/servicos/firebase"
@@ -15,6 +17,7 @@ interface AuthContextType {
   loading: boolean
   signInWithGoogle: () => Promise<void>
   signIn: (email: string, pass: string) => Promise<any>
+  signUp: (email: string, pass: string, nome: string) => Promise<any>
   logOut: () => Promise<void>
 }
 
@@ -52,6 +55,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return await signInWithEmailAndPassword(auth, email, pass)
   }
 
+  const signUp = async (email: string, pass: string, nome: string) => {
+    if (!auth) throw new Error("Autenticação indisponível")
+    const cred = await createUserWithEmailAndPassword(auth, email, pass)
+    if (cred.user) {
+      await updateProfile(cred.user, { displayName: nome })
+    }
+    return cred
+  }
+
   const logOut = async () => {
     if (!auth) return
     try {
@@ -62,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signIn, logOut }}>
+    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signIn, signUp, logOut }}>
       {children}
     </AuthContext.Provider>
   )
