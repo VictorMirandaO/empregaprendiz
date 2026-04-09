@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ShieldCheck, FileText, Bot, Scale, ChevronRight } from "lucide-react"
 
 import { Navbar } from "@/components/layout/Navbar"
-import { Footer } from "@/components/layout/Footer"
 
 const TABS = [
   { id: "resumo", icon: ShieldCheck, title: "Resumo Facilitado", subtitle: "A versão sem juridiquês das nossas regras." },
@@ -260,8 +259,6 @@ export default function TermosPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   )
 }
