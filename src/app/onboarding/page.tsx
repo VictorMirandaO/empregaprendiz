@@ -20,6 +20,9 @@ export default function Onboarding() {
   const [selectedAreas, setSelectedAreas] = React.useState<string[]>([])
   const [escolaridade, setEscolaridade] = React.useState("")
   const [saving, setSaving] = React.useState(false)
+  const [dataNascimento, setDataNascimento] = React.useState("")
+  const [telefone, setTelefone] = React.useState("")
+  const [errorOnboarding, setErrorOnboarding] = React.useState("")
 
   const progress = (step / stepsCount) * 100
 
@@ -36,6 +39,8 @@ export default function Onboarding() {
       await setDoc(doc(db, "curriculos", user.uid), {
         areasInteresse: selectedAreas,
         ...(escolaridade ? { curso: escolaridade } : {}),
+        ...(telefone ? { telefone: telefone.replace(/\D/g, "") } : {}),
+        ...(dataNascimento ? { dataNascimento } : {}),
         visivelParaEmpresas: true,
       }, { merge: true })
     } catch (e) {
@@ -45,6 +50,33 @@ export default function Onboarding() {
   }
 
   const handleNext = async () => {
+    if (step === 1) {
+      if (dataNascimento) {
+        const yearStr = dataNascimento.split("-")[0]
+        if (yearStr && yearStr.length > 4) {
+           setErrorOnboarding("O ano não pode ter mais de 4 dígitos.")
+           return
+        }
+        const year = parseInt(yearStr)
+        if (year < 1900) {
+          setErrorOnboarding("O ano de nascimento é inválido.")
+          return
+        }
+        const birthDate = new Date(dataNascimento)
+        const today = new Date()
+        let age = today.getFullYear() - birthDate.getFullYear()
+        const m = today.getMonth() - birthDate.getMonth()
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+          age--
+        }
+        if (age < 14) {
+          setErrorOnboarding("Você deve ter pelo menos 14 anos.")
+          return
+        }
+      }
+      setErrorOnboarding("")
+    }
+
     if (step < stepsCount) {
       // Save data when leaving step 2 or 3
       if (step === 2 || step === 3) {
@@ -94,17 +126,51 @@ export default function Onboarding() {
               <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">Um pouco sobre você</h2>
               <p className="text-[var(--color-neutral-base)] mb-6">Preencha seus dados básicos pra gente se conhecer.</p>
 
+              {errorOnboarding && (
+                <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm font-medium">
+                  {errorOnboarding}
+                </div>
+              )}
+
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-[var(--foreground)] mb-1 block">Data de Nascimento</label>
-                  <input type="date" className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)]" />
+                  <input 
+                    type="date" 
+                    className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)]" 
+                    value={dataNascimento}
+                    max={new Date().toISOString().split('T')[0]}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const parts = val.split('-');
+                      if (parts[0] && parts[0].length > 4) return;
+                      setDataNascimento(val);
+                    }}
+                  />
                 </div>
                 <div>
                   <div className="flex justify-between items-center mb-1">
                      <label className="text-sm font-medium text-[var(--foreground)] block">Telefone (Whatsapp)</label>
                      <button onClick={handleNext} className="text-xs font-bold text-[var(--color-primary)] hover:underline bg-[var(--color-primary)]/10 px-2 py-1 rounded-md transition-colors">Pular (mais tarde)</button>
                   </div>
-                  <input type="tel" placeholder="(00) 00000-0000" className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)]" />
+                  <input 
+                    type="tel" 
+                    placeholder="(00) 00000-0000" 
+                    className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)]" 
+                    value={telefone}
+                    onChange={(e) => {
+                      let raw = e.target.value.replace(/\D/g, "");
+                      if (raw.length > 11) raw = raw.slice(0, 11);
+                      let formatted = raw;
+                      if (raw.length > 0) {
+                        if (raw.length <= 2) formatted = `(${raw}`;
+                        else if (raw.length <= 6) formatted = `(${raw.slice(0, 2)}) ${raw.slice(2)}`;
+                        else if (raw.length <= 10) formatted = `(${raw.slice(0, 2)}) ${raw.slice(2, 6)}-${raw.slice(6)}`;
+                        else formatted = `(${raw.slice(0, 2)}) ${raw.slice(2, 7)}-${raw.slice(7)}`;
+                      }
+                      setTelefone(formatted);
+                    }}
+                  />
                   <p className="text-xs text-[var(--color-neutral-base)] mt-1 font-medium">Não é obrigatório. Usado só para avisos de entrevistas.</p>
                 </div>
               </div>

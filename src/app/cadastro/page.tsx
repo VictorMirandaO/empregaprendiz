@@ -127,7 +127,12 @@ export default function Cadastro() {
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
               value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val)) {
+                  setNome(val);
+                }
+              }}
             />
             <input 
               type="email" 
