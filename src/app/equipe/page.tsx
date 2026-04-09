@@ -54,7 +54,7 @@ export default function NossaEquipe() {
   const apoio = { 
     nome: "SEST SENAT - Serra Verde", 
     role: "Apoio Institucional", 
-    quote: "Acreditamos na inovação que parte dos nossos próprios talentos.",
+    quote: <>Menções Honrosas:<br />Vanessa França {"&"} Elizabeth Oliveira.</>,
     icon: Landmark,
     color: "from-blue-700 to-blue-900",
     image: "/apoio/lg_sestsenat.jpg"

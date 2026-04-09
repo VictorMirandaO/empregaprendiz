@@ -181,9 +181,15 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
          <View style={{ marginBottom: 16 }}>
              <Text style={{ fontSize: 8, fontWeight: 700, color: inSidebar ? "rgba(255,255,255,0.5)" : cores.primary, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: getBorderColor(inSidebar) }}>Idiomas</Text>
              {dados.idiomas.map((idioma, i) => (
-                <View key={i} style={s.rowItem}>
-                   <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text }}>{idioma.nome}</Text>
-                   <NivelIndicador nivel={idioma.nivel} colorLight={inSidebar ? "rgba(255,255,255,0.2)" : cores.accent} colorDark={inSidebar ? "rgba(255,255,255,0.9)" : cores.primary} />
+                 <View key={i} style={s.rowItem}>
+                   <View style={{ flex: 1, paddingRight: 8 }}>
+                     <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text }}>
+                       {idioma.nome}{idioma.dominios && idioma.dominios.length > 0 && idioma.nivel !== "Nativo" ? ` — (${idioma.dominios.join(', ')})` : ""}
+                     </Text>
+                   </View>
+                   <View style={{ flexShrink: 0 }}>
+                     <NivelIndicador nivel={idioma.nivel} colorLight={inSidebar ? "rgba(255,255,255,0.2)" : cores.accent} colorDark={inSidebar ? "rgba(255,255,255,0.9)" : cores.primary} />
+                   </View>
                 </View>
              ))}
          </View>
@@ -344,9 +350,9 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
                   <View style={{ width: "100%", paddingHorizontal: isUnico || isTop ? 40 : 0 }}>
                       <InformacoesPrincipais />
                       {(!hasSidebar && !isDuplo) && (
-                         <View style={{ marginTop: 10, paddingTop: 16, borderTopWidth: 1, borderTopColor: cores.accent, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
-                             <View style={{ width: "48%" }}><CompetenciasIdiomasAreas inSidebar={false} /></View>
-                             {isTop && <View style={{ width: "48%" }}><ContatosLinks inSidebar={false} /></View>}
+                         <View style={{ marginTop: 10, paddingTop: 16, borderTopWidth: 1, borderTopColor: cores.accent }}>
+                             {isTop && <ContatosLinks inSidebar={false} />}
+                             <CompetenciasIdiomasAreas inSidebar={false} />
                          </View>
                       )}
                   </View>
