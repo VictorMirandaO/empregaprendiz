@@ -56,7 +56,8 @@ export default function NossaEquipe() {
     role: "Apoio Institucional", 
     quote: "Acreditamos na inovação que parte dos nossos próprios talentos.",
     icon: Landmark,
-    color: "from-blue-700 to-blue-900" 
+    color: "from-blue-700 to-blue-900",
+    image: "/apoio/lg_sestsenat.jpg"
   }
 
   const renderCard = (membro: any, i: number, isLeader: boolean = false) => {
@@ -74,8 +75,14 @@ export default function NossaEquipe() {
         <div className={`glass-panel overflow-hidden p-8 md:p-10 rounded-[2.5rem] border border-[var(--border-color)] h-full flex flex-col items-center text-center relative z-10 bg-[var(--surface)]/40 backdrop-blur-2xl transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:border-[var(--color-primary)]/30`}>
           <div className={`w-32 h-32 rounded-3xl bg-gradient-to-tr ${membro.color} p-1 mb-6 rotate-3 group-hover:rotate-6 transition-transform shadow-lg`}>
             <div className="w-full h-full rounded-[1.4rem] bg-[var(--background)] flex items-center justify-center relative overflow-hidden">
-               <div className={`absolute inset-0 bg-gradient-to-br ${membro.color} opacity-10`}></div>
-               <Icon className={`w-12 h-12 bg-clip-text text-transparent bg-gradient-to-br ${membro.color}`} />
+               {membro.image ? (
+                 <img src={membro.image} alt={membro.nome} className="w-full h-full object-cover" />
+               ) : (
+                 <>
+                   <div className={`absolute inset-0 bg-gradient-to-br ${membro.color} opacity-10`}></div>
+                   <Icon className={`w-12 h-12 bg-clip-text text-transparent bg-gradient-to-br ${membro.color}`} />
+                 </>
+               )}
             </div>
           </div>
           <h3 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2 tracking-tight group-hover:text-[var(--color-primary)] transition-colors">{membro.nome}</h3>
