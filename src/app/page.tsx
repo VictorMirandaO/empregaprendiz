@@ -50,10 +50,10 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="font-display text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-[var(--foreground)] max-w-5xl mx-auto leading-[1.1]"
+          className="font-display text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-[var(--foreground)] max-w-5xl mx-auto leading-[1.1] break-words"
         >
           A plataforma do seu{" "}
-          <span className="relative whitespace-nowrap">
+          <span className="relative sm:whitespace-nowrap">
             <span className="absolute -inset-1 bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)] opacity-20 blur-lg rounded-full"></span>
             <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">
               Primeiro Emprego
