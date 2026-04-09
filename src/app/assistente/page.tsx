@@ -7,7 +7,7 @@ import Link from "next/link"
 
 export default function AssistentePage() {
   return (
-    <div className="min-h-screen bg-[var(--background)] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[var(--background)] flex flex-col items-center px-4 pt-32 pb-20">
       <div className="glass-panel p-8 md:p-12 rounded-3xl border border-[var(--border-color)] max-w-2xl w-full text-center">
         <div className="w-24 h-24 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center mx-auto mb-6">
           <Bot className="w-12 h-12" />
