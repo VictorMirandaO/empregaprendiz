@@ -28,26 +28,35 @@ export default function ConfiguracoesPage() {
     }
   }, [])
 
+  const isMounted = React.useRef(false)
+
+  // Auto-save when any setting changes
+  React.useEffect(() => {
+    if (isMounted.current) {
+      const config = { fontSize, animations, highContrast, colorblind, screenReader }
+      localStorage.setItem("empregaprendiz_config", JSON.stringify(config))
+      applySettingsToDOM(config)
+      setShowSavedMsg(true)
+      
+      const timer = setTimeout(() => setShowSavedMsg(false), 2500)
+      
+      if (screenReader) {
+        const msg = new SpeechSynthesisUtterance("Alterado com sucesso.")
+        msg.lang = 'pt-BR'
+        window.speechSynthesis.speak(msg)
+      }
+      return () => clearTimeout(timer)
+    } else {
+      isMounted.current = true
+    }
+  }, [fontSize, animations, highContrast, colorblind, screenReader])
+
   const applySettingsToDOM = (settings: any) => {
     const html = document.documentElement
     html.setAttribute("data-font-size", settings.fontSize)
     html.setAttribute("data-reduced-motion", (!settings.animations).toString())
     html.setAttribute("data-contrast", settings.highContrast ? "high" : "normal")
     html.setAttribute("data-colorblind", settings.colorblind.toString())
-  }
-
-  const saveSettings = () => {
-    const config = { fontSize, animations, highContrast, colorblind, screenReader }
-    localStorage.setItem("empregaprendiz_config", JSON.stringify(config))
-    applySettingsToDOM(config)
-    setShowSavedMsg(true)
-    setTimeout(() => setShowSavedMsg(false), 3000)
-    
-    if (screenReader) {
-      const msg = new SpeechSynthesisUtterance("Configurações salvas com sucesso.")
-      msg.lang = 'pt-BR'
-      window.speechSynthesis.speak(msg)
-    }
   }
 
   const resetSettings = () => {
@@ -74,11 +83,19 @@ export default function ConfiguracoesPage() {
              <Settings className="w-5 h-5" />
              <span>Preferências da Plataforma</span>
            </div>
+           
            <h1 className="text-4xl md:text-5xl font-display font-black text-[var(--foreground)] tracking-tight">
              Configurações e <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Acessibilidade</span>
            </h1>
-           <p className="text-xl text-[var(--color-neutral-base)] mt-4 font-medium">
-             Personalize como você vê e utiliza o Emprega Aprendiz.
+           
+           <div className="mt-4 mb-2 flex justify-center">
+             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+               <CheckCircle2 className="w-3.5 h-3.5" /> Acessível para Todos
+             </div>
+           </div>
+
+           <p className="text-lg md:text-xl text-[var(--color-neutral-base)] mt-4 font-medium max-w-2xl mx-auto">
+             Personalize como você vê e utiliza o Emprega Aprendiz. Suas alterações são salvas automaticamente.
            </p>
 
            <div className="flex justify-center gap-2 mt-6">
@@ -114,10 +131,10 @@ export default function ConfiguracoesPage() {
                    <span className="text-sm text-[var(--color-neutral-base)]">Ajuste visuais adaptados</span>
                  </div>
                  <button 
-                   onClick={() => setHighContrast(!highContrast)}
-                   className={`w-14 h-8 rounded-full transition-colors flex items-center px-1 shrink-0 ${highContrast ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
+                   onClick={() => setColorblind(!colorblind)}
+                   className={`w-14 h-8 rounded-full transition-colors flex items-center px-1 shrink-0 ${colorblind ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                  >
-                   <div className={`w-6 h-6 rounded-full bg-white transition-transform ${highContrast ? 'translate-x-6' : 'translate-x-0'}`} />
+                   <div className={`w-6 h-6 rounded-full bg-white transition-transform ${colorblind ? 'translate-x-6' : 'translate-x-0'}`} />
                  </button>
                </div>
 
@@ -127,10 +144,10 @@ export default function ConfiguracoesPage() {
                    <span className="text-sm text-[var(--color-neutral-base)]">Aumenta o contraste das cores</span>
                  </div>
                  <button 
-                   onClick={() => setColorblind(!colorblind)}
-                   className={`w-14 h-8 rounded-full transition-colors flex items-center px-1 shrink-0 ${colorblind ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
+                   onClick={() => setHighContrast(!highContrast)}
+                   className={`w-14 h-8 rounded-full transition-colors flex items-center px-1 shrink-0 ${highContrast ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                  >
-                   <div className={`w-6 h-6 rounded-full bg-white transition-transform ${colorblind ? 'translate-x-6' : 'translate-x-0'}`} />
+                   <div className={`w-6 h-6 rounded-full bg-white transition-transform ${highContrast ? 'translate-x-6' : 'translate-x-0'}`} />
                  </button>
                </div>
             </div>
@@ -187,16 +204,6 @@ export default function ConfiguracoesPage() {
           </motion.div>
 
         </div>
-
-        {/* Action Button */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="flex justify-end pt-4">
-          <button 
-            onClick={saveSettings}
-            className="h-14 px-8 rounded-xl bg-[var(--color-primary)] text-white font-bold flex items-center gap-2 hover:bg-[var(--color-primary)]/90 transition-colors shadow-lg"
-          >
-            <Save className="w-5 h-5" /> Salvar Preferências
-          </button>
-        </motion.div>
 
         {showSavedMsg && (
           <motion.div 
