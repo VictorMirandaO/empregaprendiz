@@ -18,7 +18,7 @@ interface CurriculoData {
   curso?: string
   status?: string
   conclusao?: string
-  habilidades?: string
+  habilidades?: string[]
   cidade?: string
   telefone?: string
   areasInteresse?: string[]

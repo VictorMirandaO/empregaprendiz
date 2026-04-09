@@ -44,7 +44,7 @@ export default function NossaEquipe() {
   ]
 
   const instrutor = { 
-    nome: "Instrutor Editável", 
+    nome: "Antonio Fernandes", 
     role: "Orientação e Coordenação", 
     quote: "Educação profissional como porta de entrada para um futuro brilhante.",
     icon: Cpu,
@@ -52,7 +52,7 @@ export default function NossaEquipe() {
   }
 
   const apoio = { 
-    nome: "SEST SENAT Serra Verde", 
+    nome: "SEST SENAT - Serra Verde", 
     role: "Apoio Institucional", 
     quote: "Acreditamos na inovação que parte dos nossos próprios talentos.",
     icon: Landmark,
