@@ -11,7 +11,8 @@ import { atualizarVaga, buscarVagaPorId, VagaFormData } from "@/servicos/vagas"
 const AREAS = ["Administrativo", "Logística", "Tecnologia", "Vendas", "Atendimento", "Outro"]
 const TIPOS = ["Jovem Aprendiz", "Estágio"]
 
-export default function EditarVaga({ params }: { params: { id: string } }) {
+export default function EditarVaga({ params }: { params: Promise<{ id: string }> }) {
+  const unwrappedParams = React.use(params)
   const router = useRouter()
   const [loading, setLoading] = React.useState(true)
   const [saving, setSaving] = React.useState(false)
@@ -39,7 +40,7 @@ export default function EditarVaga({ params }: { params: { id: string } }) {
 
   React.useEffect(() => {
     async function loadVaga() {
-      const vaga = await buscarVagaPorId(params.id)
+      const vaga = await buscarVagaPorId(unwrappedParams.id)
       if (vaga) {
         setForm({
           titulo: vaga.titulo || "",
@@ -64,7 +65,7 @@ export default function EditarVaga({ params }: { params: { id: string } }) {
       setLoading(false)
     }
     loadVaga()
-  }, [params.id])
+  }, [unwrappedParams.id])
 
   // Tag inputs temporários
   const [novoRequisito, setNovoRequisito] = React.useState("")
@@ -91,7 +92,7 @@ export default function EditarVaga({ params }: { params: { id: string } }) {
     if (!form.titulo || !form.empresa) return
 
     setSaving(true)
-    const success = await atualizarVaga(params.id, form)
+    const success = await atualizarVaga(unwrappedParams.id, form)
     setSaving(false)
 
     if (success) {
