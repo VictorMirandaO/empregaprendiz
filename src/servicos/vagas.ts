@@ -539,3 +539,59 @@ export function formatarDataRelativa(timestamp: Timestamp | null): string {
   if (dias < 30) return `Há ${Math.floor(dias / 7)} semana${Math.floor(dias / 7) > 1 ? "s" : ""}`;
   return data.toLocaleDateString("pt-BR");
 }
+
+// ============================================================
+// IA LOGS
+// ============================================================
+
+export type IaLog = {
+  id: string;
+  mensagemUsuario: string;
+  respostaIa: string;
+  criadoEm: Timestamp | null;
+};
+
+export async function registrarLogIa(mensagemUsuario: string, respostaIa: string): Promise<void> {
+  if (!db) return;
+  try {
+    await addDoc(collection(db, "ia_logs"), {
+      mensagemUsuario,
+      respostaIa,
+      criadoEm: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Erro ao registrar log da IA:", error);
+  }
+}
+
+export async function buscarQuantidadeLogsIa(): Promise<number> {
+  if (!db) return 0;
+  try {
+    const snap = await getDocs(collection(db, "ia_logs"));
+    return snap.size;
+  } catch (error) {
+    console.error("Erro ao buscar quantidade de logs IA:", error);
+    return 0;
+  }
+}
+
+export async function buscarLogsIa(): Promise<IaLog[]> {
+  if (!db) return [];
+  try {
+    const snap = await getDocs(collection(db, "ia_logs"));
+    const logs = snap.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as IaLog[];
+    
+    // Sort descending manually to avoid needing a composite index
+    return logs.sort((a, b) => {
+      const ta = a.criadoEm?.toMillis() || 0;
+      const tb = b.criadoEm?.toMillis() || 0;
+      return tb - ta;
+    });
+  } catch (error) {
+    console.error("Erro ao buscar logs da IA:", error);
+    return [];
+  }
+}

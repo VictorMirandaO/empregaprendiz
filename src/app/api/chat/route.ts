@@ -1,7 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 
+import { registrarLogIa } from "@/servicos/vagas";
+
 const systemPrompt = `Você é Apre, assistente virtual do Emprega Aprendiz.
+Você é Apre, assistente virtual do Emprega Aprendiz.
 Responda SEMPRE em português brasileiro, com linguagem simples e acolhedora.
 Seu único escopo são: Lei do Jovem Aprendiz, estágio, primeiro emprego, currículo para iniciantes, direitos trabalhistas básicos, dicas de entrevista, escolha de área profissional e orientação de carreira inicial.
 Se perguntarem sobre qualquer coisa fora desse escopo, responda: 'Não sou especialista nisso, mas posso te ajudar com dúvidas sobre Jovem Aprendiz, estágio ou seu primeiro emprego. Quer tentar?'
@@ -33,8 +36,16 @@ export async function POST(req: Request) {
         temperature: 0.7,
       },
     });
+    
+    // Register the interaction in Firestore for Admin metrics
+    const reply = response.text || "Sem resposta.";
+    
+    // Perform log recording without blocking the response to the user
+    registrarLogIa(message, reply).catch(err => {
+        console.error("Falha silenciosa ao registrar log da IA:", err);
+    });
 
-    return NextResponse.json({ reply: response.text });
+    return NextResponse.json({ reply });
   } catch (error) {
     console.error("Erro na API Gemini:", error);
     return NextResponse.json(

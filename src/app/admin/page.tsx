@@ -5,20 +5,21 @@ import Link from "next/link"
 import { Users, Briefcase, Heart, MessageSquare, Plus, ExternalLink, Clock } from "lucide-react"
 import { motion } from "framer-motion"
 
-import { buscarMetricas, buscarUltimosInteresses, formatarDataRelativa, InteresseComVaga } from "@/servicos/vagas"
+import { buscarMetricas, buscarUltimosInteresses, formatarDataRelativa, InteresseComVaga, buscarQuantidadeLogsIa } from "@/servicos/vagas"
 
 export default function AdminDashboard() {
-  const [metricas, setMetricas] = React.useState({ totalUsuarios: 0, vagasAtivas: 0, totalInteresses: 0 })
+  const [metricas, setMetricas] = React.useState({ totalUsuarios: 0, vagasAtivas: 0, totalInteresses: 0, totalLogs: 0 })
   const [ultimosInteresses, setUltimosInteresses] = React.useState<InteresseComVaga[]>([])
   const [loading, setLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function fetch() {
-      const [m, i] = await Promise.all([
+      const [m, i, l] = await Promise.all([
         buscarMetricas(),
         buscarUltimosInteresses(8),
+        buscarQuantidadeLogsIa(),
       ])
-      setMetricas(m)
+      setMetricas({ ...m, totalLogs: l })
       setUltimosInteresses(i)
       setLoading(false)
     }
@@ -29,7 +30,7 @@ export default function AdminDashboard() {
     { title: "Total de Usuários", value: loading ? "..." : String(metricas.totalUsuarios), icon: Users, trend: loading ? "" : metricas.totalUsuarios > 0 ? `${metricas.totalUsuarios} perfil${metricas.totalUsuarios > 1 ? "s" : ""} no Banco de Talentos` : "Aguardando cadastros", color: "blue" },
     { title: "Vagas Ativas", value: loading ? "..." : String(metricas.vagasAtivas), icon: Briefcase, trend: loading ? "" : metricas.vagasAtivas > 0 ? "Publicadas na plataforma" : "Nenhuma vaga publicada", color: "emerald" },
     { title: "Interesses", value: loading ? "..." : String(metricas.totalInteresses), icon: Heart, trend: loading ? "" : metricas.totalInteresses > 0 ? "Candidatos interessados" : "Aguardando interesses", color: "rose" },
-    { title: "Dúvidas IA (Apre)", value: "0", icon: MessageSquare, trend: "Aguardando logs", color: "purple" },
+    { title: "Dúvidas IA (Apre)", value: loading ? "..." : String(metricas.totalLogs), icon: MessageSquare, trend: loading ? "" : metricas.totalLogs > 0 ? "Logs gravados no banco" : "Aguardando logs", color: "purple" },
   ]
 
   const colorClasses: Record<string, { bg: string; text: string }> = {
@@ -137,9 +138,9 @@ export default function AdminDashboard() {
             <Link href="/admin/vagas" className="w-full text-left bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 px-4 py-3 rounded-xl font-medium text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2">
               <Briefcase className="w-4 h-4" /> Gerenciar Vagas
             </Link>
-            <button className="w-full text-left bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 px-4 py-3 rounded-xl font-medium text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2">
+            <Link href="/admin/logs" className="w-full text-left bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 px-4 py-3 rounded-xl font-medium text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2">
               <MessageSquare className="w-4 h-4" /> Acessar logs do Assistente IA
-            </button>
+            </Link>
           </div>
         </div>
       </div>
