@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Font,
   Link as PDFLink,
+  Svg,
+  Path,
 } from "@react-pdf/renderer";
 import type { CurriculoData } from "@/servicos/curriculo";
 import { TEMPLATES, TemplateConfig } from "./templates";
@@ -45,7 +47,34 @@ const s = StyleSheet.create({
 });
 
 
-// Auxiliares
+// Auxiliares - Ícones
+const IconEmail = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill={color} /></Svg>
+);
+const IconPhone = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill={color} /></Svg>
+);
+const IconLocation = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={color} /></Svg>
+);
+const IconLink = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z" fill={color} /></Svg>
+);
+const IconGithub = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill={color} /></Svg>
+);
+const IconLinkedin = ({ color }: { color: string }) => (
+  <Svg viewBox="0 0 24 24" width={9} height={9}><Path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill={color} /></Svg>
+);
+
+const DynamicLinkIcon = ({ url, color }: { url: string, color: string }) => {
+  const l = url.toLowerCase();
+  if (l.includes("github.com")) return <IconGithub color={color} />;
+  if (l.includes("linkedin.com")) return <IconLinkedin color={color} />;
+  return <IconLink color={color} />;
+};
+
+// Auxiliares - Competências
 function NivelIndicador({ nivel, colorLight, colorDark }: { nivel: string, colorLight: string, colorDark: string }) {
   const niveis = ["Básico", "Intermediário", "Avançado", "Nativo"];
   const idx = niveis.indexOf(nivel);
@@ -91,17 +120,33 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
       {/* Contato */}
       <View style={{ marginBottom: 16 }}>
         <Text style={{ fontSize: 8, fontWeight: 700, color: inSidebar ? "rgba(255,255,255,0.5)" : cores.primary, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: getBorderColor(inSidebar) }}>Contato</Text>
-        {dados.email && <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginBottom: 3 }}>📧 {dados.email}</Text>}
-        {dados.telefone && dados.mostrarTelefoneNoPdf && <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginBottom: 3 }}>📱 {dados.telefone}</Text>}
-        {dados.cidade && <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginBottom: 3 }}>📍 {dados.cidade}</Text>}
+        {dados.email && (
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 3 }}>
+            <IconEmail color={inSidebar ? "rgba(255,255,255,0.8)" : cores.primary} />
+            <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginLeft: 4 }}>{dados.email}</Text>
+          </View>
+        )}
+        {dados.telefone && dados.mostrarTelefoneNoPdf && (
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 3 }}>
+            <IconPhone color={inSidebar ? "rgba(255,255,255,0.8)" : cores.primary} />
+            <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginLeft: 4 }}>{dados.telefone}</Text>
+          </View>
+        )}
+        {dados.cidade && (
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 3 }}>
+            <IconLocation color={inSidebar ? "rgba(255,255,255,0.8)" : cores.primary} />
+            <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text, marginLeft: 4 }}>{dados.cidade}</Text>
+          </View>
+        )}
       </View>
       {/* Links */}
       {temLinks && (
         <View style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 8, fontWeight: 700, color: inSidebar ? "rgba(255,255,255,0.5)" : cores.primary, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 8, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: getBorderColor(inSidebar) }}>Links</Text>
           {dados.links.map((link, i) => (
-             <PDFLink key={i} src={link.url} style={{ fontSize: 8, color: inSidebar ? "rgba(255,255,255,0.85)" : cores.text, marginBottom: 4, textDecoration: "none" }}>
-               🔗 {link.label || link.url}
+             <PDFLink key={i} src={link.url} style={{ color: inSidebar ? "rgba(255,255,255,0.85)" : cores.text, textDecoration: "none", flexDirection: "row", alignItems: "center", marginBottom: 5 }}>
+               <DynamicLinkIcon url={link.url} color={inSidebar ? "rgba(255,255,255,0.8)" : cores.primary} />
+               <Text style={{ fontSize: 8, marginLeft: 4 }}>{link.label || link.url}</Text>
              </PDFLink>
           ))}
         </View>
@@ -221,9 +266,24 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
            <View style={[s.headerTopo, { backgroundColor: cores.sidebar }]}>
               <NomeRoleContent inHeader={true} />
               <View style={s.contactRow}>
-                 {dados.email && <Text style={{ fontSize: 9, color: cores.sidebarText }}>📧 {dados.email}</Text>}
-                 {dados.telefone && dados.mostrarTelefoneNoPdf && <Text style={{ fontSize: 9, color: cores.sidebarText }}>📱 {dados.telefone}</Text>}
-                 {dados.cidade && <Text style={{ fontSize: 9, color: cores.sidebarText }}>📍 {dados.cidade}</Text>}
+                 {dados.email && (
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                       <IconEmail color={cores.sidebarText} />
+                       <Text style={{ fontSize: 9, color: cores.sidebarText, marginLeft: 4 }}>{dados.email}</Text>
+                    </View>
+                 )}
+                 {dados.telefone && dados.mostrarTelefoneNoPdf && (
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                       <IconPhone color={cores.sidebarText} />
+                       <Text style={{ fontSize: 9, color: cores.sidebarText, marginLeft: 4 }}>{dados.telefone}</Text>
+                    </View>
+                 )}
+                 {dados.cidade && (
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                       <IconLocation color={cores.sidebarText} />
+                       <Text style={{ fontSize: 9, color: cores.sidebarText, marginLeft: 4 }}>{dados.cidade}</Text>
+                    </View>
+                 )}
               </View>
            </View>
         )}
@@ -248,9 +308,24 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
                   <View style={{ marginBottom: 20 }}>
                      <NomeRoleContent inHeader={false} />
                      <View style={[s.contactLine, { borderBottomColor: cores.accent }]}>
-                        {dados.email && <Text style={{ fontSize: 8.5, color: cores.textLight }}>📧 {dados.email}</Text>}
-                        {dados.telefone && dados.mostrarTelefoneNoPdf && <Text style={{ fontSize: 8.5, color: cores.textLight }}>📱 {dados.telefone}</Text>}
-                        {dados.cidade && <Text style={{ fontSize: 8.5, color: cores.textLight }}>📍 {dados.cidade}</Text>}
+                        {dados.email && (
+                           <View style={{ flexDirection: "row", alignItems: "center" }}>
+                              <IconEmail color={cores.primary} />
+                              <Text style={{ fontSize: 8.5, color: cores.textLight, marginLeft: 3 }}>{dados.email}</Text>
+                           </View>
+                        )}
+                        {dados.telefone && dados.mostrarTelefoneNoPdf && (
+                           <View style={{ flexDirection: "row", alignItems: "center" }}>
+                              <IconPhone color={cores.primary} />
+                              <Text style={{ fontSize: 8.5, color: cores.textLight, marginLeft: 3 }}>{dados.telefone}</Text>
+                           </View>
+                        )}
+                        {dados.cidade && (
+                           <View style={{ flexDirection: "row", alignItems: "center" }}>
+                              <IconLocation color={cores.primary} />
+                              <Text style={{ fontSize: 8.5, color: cores.textLight, marginLeft: 3 }}>{dados.cidade}</Text>
+                           </View>
+                        )}
                      </View>
                   </View>
                )}

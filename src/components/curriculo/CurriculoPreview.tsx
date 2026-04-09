@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import type { CurriculoData } from "@/servicos/curriculo"
-import { Globe, Link2, Mail, MapPin, Phone } from "lucide-react"
+import { Globe, Link2, Mail, MapPin, Phone, Github, Linkedin } from "lucide-react"
 import { TEMPLATES } from "./templates"
 
 interface CurriculoPreviewProps {
@@ -48,11 +48,15 @@ export function CurriculoPreview({ dados }: CurriculoPreviewProps) {
       {temLinks && (
         <div className="mb-3">
           <p className="text-[0.6em] uppercase tracking-widest opacity-60 font-bold mb-1 border-b pb-1" style={{ borderColor: hasSidebar ? 'rgba(255,255,255,0.1)' : cores.accent, color: hasSidebar ? cores.sidebarText : cores.primary }}>Links</p>
-          {dados.links.map((l, i) => (
-            <p key={i} className="text-[0.68em] opacity-80 flex items-center gap-1 mb-0.5 break-all" style={{ color: hasSidebar ? cores.sidebarText : cores.text }}>
-              <Link2 className="w-2 h-2 shrink-0" /> {l.label || l.url}
-            </p>
-          ))}
+          {dados.links.map((l, i) => {
+            const urlLow = l.url.toLowerCase();
+            const IconRender = urlLow.includes("github.com") ? Github : urlLow.includes("linkedin.com") ? Linkedin : Link2;
+            return (
+              <p key={i} className="text-[0.68em] opacity-80 flex items-center gap-1 mb-0.5 break-all" style={{ color: hasSidebar ? cores.sidebarText : cores.text }}>
+                <IconRender className="w-2 h-2 shrink-0" /> {l.label || l.url}
+              </p>
+            );
+          })}
         </div>
       )}
 
