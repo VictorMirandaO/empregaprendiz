@@ -368,6 +368,39 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         onChange={items => update({ idiomas: items as any })}
         maxItems={5}
         itemLabel="idioma"
+        renderCustomExtra={(item, index, updateItem) => {
+          if (item.nivel === "Nativo") return null;
+          const DOMINIOS = ["Leitura", "Escrita", "Conversação", "Compreensão auditiva", "Fala"];
+          const current = (item.dominios || []) as string[];
+          return (
+            <div className="pt-3 mt-1 border-t border-[var(--border-color)]">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-3 block">
+                Domínios Linguísticos
+              </label>
+              <div className="flex flex-wrap gap-4">
+                {DOMINIOS.map(dom => {
+                  const isChecked = current.includes(dom);
+                  return (
+                    <label key={dom} className="flex items-center gap-1.5 cursor-pointer">
+                      <input 
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={(e) => {
+                          const newDominios = e.target.checked 
+                            ? [...current, dom] 
+                            : current.filter(d => d !== dom);
+                          updateItem(index, "dominios", newDominios);
+                        }}
+                        className="w-3.5 h-3.5 rounded border-[var(--border-color)] text-[var(--color-primary)] accent-[var(--color-primary)]"
+                      />
+                      <span className="text-[11px] font-medium text-[var(--foreground)]">{dom}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }}
       />
     </div>
   )

@@ -22,6 +22,7 @@ interface SecaoEditavelProps {
   maxItems?: number
   dica?: string
   itemLabel?: string
+  renderCustomExtra?: (item: any, index: number, updateItem: (index: number, key: string, value: any) => void) => React.ReactNode
 }
 
 export function SecaoEditavel({
@@ -33,6 +34,7 @@ export function SecaoEditavel({
   maxItems = 10,
   dica,
   itemLabel = "item",
+  renderCustomExtra,
 }: SecaoEditavelProps) {
   const addItem = () => {
     if (items.length >= maxItems) return
@@ -135,6 +137,7 @@ export function SecaoEditavel({
                   </div>
                 ))}
               </div>
+              {renderCustomExtra && renderCustomExtra(item, index, updateItem)}
             </div>
           </motion.div>
         ))}

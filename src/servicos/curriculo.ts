@@ -32,6 +32,7 @@ export interface Competencia {
 export interface Idioma {
   nome: string;
   nivel: string; // "Básico" | "Intermediário" | "Avançado" | "Nativo"
+  dominios?: string[];
 }
 
 export interface Escolaridade {
@@ -238,10 +239,14 @@ export function criarAutoSave(
   onError: (msg: string) => void
 ) {
   let timer: NodeJS.Timeout | null = null;
+  let ultimaData: CurriculoData | null = null;
 
   const agendar = (dados: CurriculoData) => {
+    ultimaData = dados;
     if (timer) clearTimeout(timer);
     timer = setTimeout(async () => {
+      timer = null;
+      ultimaData = null;
       onSaving();
       const result = await salvarCurriculo(userId, dados);
       if (result.sucesso) {
@@ -253,7 +258,15 @@ export function criarAutoSave(
   };
 
   const cancelar = () => {
-    if (timer) clearTimeout(timer);
+    if (timer && ultimaData) {
+      clearTimeout(timer);
+      salvarCurriculo(userId, ultimaData); // Dispara o salvamento imediatamente caso saia antes dos 3s
+      timer = null;
+      ultimaData = null;
+    } else if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
   };
 
   return { agendar, cancelar };
