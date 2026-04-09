@@ -45,7 +45,11 @@ export function NotificacaoVagas() {
         const cvData = cvSnap.exists() ? cvSnap.data() : null
 
         const camposPreenchidos = cvData
-          ? [cvData.resumo, cvData.instituicao, cvData.cidade, cvData.habilidades, cvData.telefone].filter(v => v && v.trim() !== "").length
+          ? [cvData.resumo, cvData.instituicao, cvData.cidade, cvData.habilidades, cvData.telefone].filter(v => {
+              if (Array.isArray(v)) return v.length > 0;
+              if (typeof v === 'string') return v.trim() !== "";
+              return !!v;
+            }).length
           : 0
 
         if (camposPreenchidos < 3) {
