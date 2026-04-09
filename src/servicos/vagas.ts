@@ -368,7 +368,7 @@ export async function buscarMetricas(): Promise<{
 export function calcularMatchScore(
   curriculo: {
     cidade?: string;
-    habilidades?: string;
+    habilidades?: string[];
     areasInteresse?: string[];
     resumo?: string;
     instituicao?: string;
@@ -388,13 +388,16 @@ export function calcularMatchScore(
 
   // 1. Perfil está preenchido? (peso 1)
   totalPontos += 1;
-  const camposPreenchidos = [
+  const camposString = [
     curriculo.resumo,
     curriculo.instituicao,
     curriculo.cidade,
-    curriculo.habilidades,
     curriculo.telefone,
-  ].filter((v) => v && v.trim() !== "").length;
+  ].filter((v) => typeof v === "string" && v.trim() !== "").length;
+  
+  const temHabilidades = curriculo.habilidades && curriculo.habilidades.length > 0 ? 1 : 0;
+  
+  const camposPreenchidos = camposString + temHabilidades;
   const perfilCompleto = camposPreenchidos >= 4;
   if (perfilCompleto) {
     pontos += 1;
@@ -466,9 +469,8 @@ export function calcularMatchScore(
   totalPontos += 2;
   if (curriculo.habilidades && vaga.palavrasChave?.length > 0) {
     const habilidadesUsuario = curriculo.habilidades
-      .toLowerCase()
-      .split(",")
-      .map((h) => h.trim());
+      .map((h) => h.toLowerCase().trim())
+      .filter((h) => h !== "");
     const palavrasVaga = vaga.palavrasChave.map((p) => p.toLowerCase());
     const matches = habilidadesUsuario.filter((h) =>
       palavrasVaga.some((p) => p.includes(h) || h.includes(p))
