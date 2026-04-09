@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Search, Plus, ExternalLink, Edit2, Trash2, Eye, EyeOff, Users } from "lucide-react"
+import { Search, Plus, ExternalLink, Edit2, Trash2, Eye, EyeOff, Users, Pen } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 
 import { buscarTodasVagas, excluirVaga, atualizarVaga, formatarDataRelativa, Vaga } from "@/servicos/vagas"
@@ -139,6 +139,9 @@ export default function AdminVagas() {
                         {vaga.urgente && (
                           <span className="text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-0.5 rounded-full">Urgente</span>
                         )}
+                        {vaga.atualizadaEm && vaga.criadaEm && Math.abs(vaga.atualizadaEm.toMillis() - vaga.criadaEm.toMillis()) > 60000 && (
+                          <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded-full">Editada</span>
+                        )}
                       </div>
                     </td>
                     <td className="py-4 px-6">
@@ -172,6 +175,9 @@ export default function AdminVagas() {
                         </Link>
                         <Link href={`/admin/vagas/${vaga.id}`} className="p-2 text-[var(--color-neutral-base)] hover:text-purple-500 rounded-lg hover:bg-purple-500/10 transition-colors" title="Ver interessados">
                           <Users className="w-4 h-4" />
+                        </Link>
+                        <Link href={`/admin/vagas/editar/${vaga.id}`} className="p-2 text-[var(--color-neutral-base)] hover:text-emerald-500 rounded-lg hover:bg-emerald-500/10 transition-colors" title="Editar Vaga">
+                          <Pen className="w-4 h-4" />
                         </Link>
                         <button onClick={() => handleToggleAtiva(vaga.id, vaga.ativa)} className={`p-2 rounded-lg transition-colors ${vaga.ativa ? "text-[var(--color-neutral-base)] hover:text-amber-500 hover:bg-amber-500/10" : "text-[var(--color-neutral-base)] hover:text-emerald-500 hover:bg-emerald-500/10"}`} title={vaga.ativa ? "Pausar vaga" : "Ativar vaga"}>
                           {vaga.ativa ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
