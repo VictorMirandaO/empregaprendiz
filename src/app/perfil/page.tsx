@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
-import { FileText, MapPin, Briefcase, Edit3, HeartHandshake, CheckCircle2, ShieldAlert, Bot, MailWarning, Heart, Clock, Download } from "lucide-react"
-import { db } from "@/servicos/firebase"
+import { FileText, MapPin, Briefcase, Edit3, HeartHandshake, CheckCircle2, ShieldAlert, Bot, MailWarning, Heart, Clock, Download, Loader2 } from "lucide-react"
+import { db, storage } from "@/servicos/firebase"
+import imageCompression from 'browser-image-compression'
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, getDoc } from "firebase/firestore"
 import { deleteUser, sendEmailVerification } from "firebase/auth"
 import { buscarInteressesPorUsuario, formatarDataRelativa, InteresseComVaga } from "@/servicos/vagas"
@@ -17,11 +19,13 @@ import { CurriculoData, CURRICULO_VAZIO, carregarCurriculo, calcularProgresso } 
 
 export default function Perfil() {
   const router = useRouter()
-  const { user, logOut } = useAuth()
+  const { user, logOut, updateUserPhotoUrl } = useAuth()
   
   const [showLogoutMsg, setShowLogoutMsg] = React.useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState("geral")
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const [isUploadingFoto, setIsUploadingFoto] = React.useState(false)
   
   const [cvData, setCvData] = React.useState<CurriculoData>(CURRICULO_VAZIO)
   const [interesses, setInteresses] = React.useState<InteresseComVaga[]>([])
@@ -61,6 +65,38 @@ export default function Perfil() {
     { id: "curriculo", label: "Meu Currículo", icon: FileText },
     { id: "interesses", label: "Meus Interesses", icon: Heart },
   ]
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !user || !storage) return
+
+    try {
+      setIsUploadingFoto(true)
+
+      const options = {
+        maxSizeMB: 0.1, // Max 100 KB
+        maxWidthOrHeight: 800,
+        useWebWorker: true,
+        initialQuality: 0.8
+      }
+      
+      const compressedFile = await imageCompression(file, options)
+      
+      const storageRef = ref(storage, `fotos_perfil/${user.uid}.jpg`)
+      await uploadBytes(storageRef, compressedFile)
+      
+      const downloadURL = await getDownloadURL(storageRef)
+      
+      if (updateUserPhotoUrl) {
+         await updateUserPhotoUrl(downloadURL)
+      }
+    } catch (error) {
+      console.error("Erro ao fazer upload da imagem", error)
+      alert("Houve um erro ao atualizar sua foto de perfil. Tente novamente.")
+    } finally {
+      setIsUploadingFoto(false)
+    }
+  }
 
   const handleLogout = () => {
     setShowLogoutMsg(true)
@@ -117,18 +153,29 @@ export default function Perfil() {
           <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[var(--color-primary)]/10 to-transparent rounded-full blur-3xl"></div>
           
           <div className="flex flex-col md:flex-row gap-8 items-center md:items-start relative z-10">
-            <div className="relative group cursor-pointer">
+            <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                className="hidden" 
+                accept="image/png, image/jpeg, image/jpg" 
+                onChange={handleImageUpload} 
+              />
               <div className="w-28 h-28 rounded-[2rem] bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-accent)] p-1 shadow-xl">
                 <div className="w-full h-full rounded-[1.8rem] bg-[var(--background)] flex items-center justify-center text-4xl font-display font-black text-[var(--foreground)] relative overflow-hidden">
-                  {user?.photoURL ? (
+                  {isUploadingFoto ? (
+                    <Loader2 className="w-8 h-8 text-[var(--color-primary)] animate-spin" />
+                  ) : user?.photoURL ? (
                     <img src={user.photoURL} alt="Avatar" className="w-full h-full object-cover" />
                   ) : (
                     <>{user?.displayName ? user.displayName.charAt(0).toUpperCase() : "A"}</>
                   )}
-                  <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Edit3 className="w-6 h-6 text-white mb-1" />
-                    <span className="text-[10px] text-white font-bold uppercase tracking-wider">Mudar</span>
-                  </div>
+                  {!isUploadingFoto && (
+                    <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Edit3 className="w-6 h-6 text-white mb-1" />
+                      <span className="text-[10px] text-white font-bold uppercase tracking-wider">Mudar</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

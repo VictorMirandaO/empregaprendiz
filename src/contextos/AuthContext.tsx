@@ -19,6 +19,7 @@ interface AuthContextType {
   signIn: (email: string, pass: string) => Promise<any>
   signUp: (email: string, pass: string, nome: string) => Promise<any>
   logOut: () => Promise<void>
+  updateUserPhotoUrl: (photoURL: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType)
@@ -73,8 +74,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const updateUserPhotoUrl = async (photoURL: string) => {
+    if (!auth?.currentUser) return
+    try {
+      await updateProfile(auth.currentUser, { photoURL })
+      // Forçar atualização do state para re-renderizar a foto
+      setUser({ ...auth.currentUser } as User)
+    } catch (error) {
+      console.error("Erro ao atualizar foto", error)
+      throw error
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signIn, signUp, logOut }}>
+    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signIn, signUp, logOut, updateUserPhotoUrl }}>
       {children}
     </AuthContext.Provider>
   )
