@@ -68,7 +68,7 @@ export default function NossaEquipe() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ delay: i * 0.1, duration: 0.5 }}
-        className={`group relative ${isLeader ? "lg:col-span-3 lg:w-2/3 lg:mx-auto" : ""}`}
+        className={`group relative ${isLeader ? "lg:col-span-3 lg:w-2/3 lg:mx-auto" : i === 4 ? "lg:col-start-2" : ""}`}
       >
         <div className="absolute inset-0 bg-gradient-to-r opacity-0 group-hover:opacity-10 dark:group-hover:opacity-20 transition-opacity duration-500 rounded-[2.5rem] blur-xl" style={{ backgroundImage: `linear-gradient(to right, var(--color-primary), var(--color-accent))` }}></div>
         <div className={`glass-panel overflow-hidden p-8 md:p-10 rounded-[2.5rem] border border-[var(--border-color)] h-full flex flex-col items-center text-center relative z-10 bg-[var(--surface)]/40 backdrop-blur-2xl transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:border-[var(--color-primary)]/30`}>
