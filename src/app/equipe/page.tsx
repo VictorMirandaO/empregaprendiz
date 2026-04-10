@@ -14,28 +14,28 @@ export default function NossaEquipe() {
       color: "from-blue-500 to-indigo-600"
     },
     { 
-      nome: "A definir", 
+      nome: "Luiza Moreira", 
       role: "Membro da Equipe", 
       quote: "Viverra nascetur tempus tincidunt leo nisl.",
       icon: Code2,
       color: "from-emerald-500 to-teal-600"
     },
     { 
-      nome: "A definir", 
+      nome: "Glenda Costantino", 
       role: "Membro da Equipe", 
       quote: "Sed do eiusmod tempor incididunt labore.",
       icon: PenTool,
       color: "from-orange-500 to-red-600"
     },
     { 
-      nome: "A definir", 
+      nome: "Larissa Neres", 
       role: "Membro da Equipe", 
       quote: "Ut enim ad minim veniam, quis ullam.",
       icon: SearchCheck,
       color: "from-purple-500 to-pink-600"
     },
     { 
-      nome: "A definir", 
+      nome: "Danyely Rayane", 
       role: "Membro da Equipe", 
       quote: "Quis nostrud exercitation ullamco laboris.",
       icon: Megaphone,
