@@ -11,14 +11,16 @@ export default function NossaEquipe() {
       role: "Líder do Projeto & Dev Principal", 
       quote: "Transformando linhas de código na primeira oportunidade real de muita gente.",
       icon: Terminal,
-      color: "from-blue-500 to-indigo-600"
+      color: "from-blue-500 to-indigo-600",
+      image: "/equipe/vic_miranda.jpeg"
     },
     { 
-      nome: "Luiza Moreira", 
+      nome: "Larissa Neres", 
       role: "Membro da Equipe", 
       quote: "Viverra nascetur tempus tincidunt leo nisl.",
       icon: Code2,
-      color: "from-emerald-500 to-teal-600"
+      color: "from-emerald-500 to-teal-600",
+      image: "/equipe/lari_neres.jpeg"
     },
     { 
       nome: "Glenda Costantino", 
@@ -28,7 +30,7 @@ export default function NossaEquipe() {
       color: "from-orange-500 to-red-600"
     },
     { 
-      nome: "Larissa Neres", 
+      nome: "Luiza Moreira", 
       role: "Membro da Equipe", 
       quote: "Ut enim ad minim veniam, quis ullam.",
       icon: SearchCheck,

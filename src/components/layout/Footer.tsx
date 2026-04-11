@@ -12,7 +12,7 @@ export function Footer() {
           <Link href="/" className="flex items-center gap-3 mb-4 group">
             <FooterLogo className="w-8 h-8 object-contain shadow-md" />
             <span className="font-display font-bold text-xl text-[var(--foreground)] tracking-tight">
-              Emprega Aprendiz
+              EmpregAprendiz
             </span>
           </Link>
           <p className="text-base text-[var(--color-neutral-base)] max-w-sm mb-6 leading-relaxed">
@@ -59,7 +59,7 @@ export function Footer() {
           </div>
           <div className="bg-black/5 dark:bg-white/5 p-5 rounded-2xl">
             <strong className="block text-[var(--foreground)] mb-2">A plataforma cobra alguma taxa?</strong>
-            Não. O Emprega Aprendiz é um sistema mantido com propósito educativo e social (Inovação 2026), 100% gratuito para o jovem.
+            Não. O EmpregAprendiz é um sistema mantido com propósito educativo e social (Inovação 2026), 100% gratuito para o jovem.
           </div>
           <div className="bg-black/5 dark:bg-white/5 p-5 rounded-2xl">
             <strong className="block text-[var(--foreground)] mb-2">Nunca trabalhei, posso me candidatar?</strong>
@@ -73,7 +73,7 @@ export function Footer() {
       </div>
 
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-[var(--color-neutral-base)] font-medium">
-        <p>© 2026 Emprega Aprendiz. Todos os direitos reservados.</p>
+        <p>© 2026 EmpregAprendiz. Todos os direitos reservados.</p>
         <p>Criado em Minas Gerais - Serra Verde.</p>
       </div>
     </footer>

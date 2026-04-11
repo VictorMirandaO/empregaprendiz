@@ -36,7 +36,7 @@ export function Navbar() {
           <Link href="/" className="flex items-center gap-3 group px-2">
             <NavbarLogo className="w-9 h-9 object-contain group-hover:scale-105 group-hover:rotate-3 transition-transform" />
             <span className="font-display font-bold text-[var(--foreground)] hidden sm:block tracking-tight text-lg">
-              Emprega Aprendiz
+              EmpregAprendiz
             </span>
           </Link>
 

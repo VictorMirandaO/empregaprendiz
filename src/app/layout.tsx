@@ -19,7 +19,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Emprega Aprendiz | Sua primeira vaga começa aqui",
+  title: "EmpregAprendiz | Sua primeira vaga começa aqui",
   description: "O caminho mais claro para o seu primeiro emprego. Vagas de Jovem Aprendiz e Estágio, gerador de currículo e IA para orientação de carreira.",
 };
 
