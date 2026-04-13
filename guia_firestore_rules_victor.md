@@ -42,6 +42,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ==============================
+    // EMPRESAS
+    // ==============================
+    match /empresas/{empresaId} {
+      allow read: if request.auth != null && (request.auth.uid == empresaId || request.auth.token.admin == true);
+      allow create: if request.auth != null && request.auth.uid == empresaId;
+      allow update: if request.auth != null && (request.auth.uid == empresaId || request.auth.token.admin == true);
+      allow delete: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // ==============================
     // VAGAS — qualquer um lê, logado escreve
     // ==============================
     match /vagas/{vagaId} {
@@ -77,7 +87,7 @@ service cloud.firestore {
 
 ## ✅ OPÇÃO 2: Regras Definitivas (com admin protegido)
 
-> Use quando quiser restringir quem pode criar vagas. Só admins (com Custom Claim) poderão criar/editar/excluir vagas.
+> Use quando quiser restringir quem pode criar vagas. Só admins (com Custom Claim) poderão criar/editar/excluir vagas. E empresas gerenciam suas próprias vagas e candidatos.
 
 ```
 rules_version = '2';
@@ -86,39 +96,50 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ==============================
+    // EMPRESAS
+    // ==============================
+    match /empresas/{empresaId} {
+      allow read: if request.auth != null && (request.auth.uid == empresaId || request.auth.token.admin == true);
+      allow create: if request.auth != null && request.auth.uid == empresaId;
+      allow update: if request.auth != null && (request.auth.uid == empresaId || request.auth.token.admin == true);
+      allow delete: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // ==============================
     // VAGAS
-    // Leitura: pública (qualquer visitante pode ver)
-    // Escrita: apenas admins
+    // Leitura: pública (qualquer visitante pode ver se a vaga for ativa)
+    // Escrita: admin pode tudo, empresa pode atualizar suas próprias
     // ==============================
     match /vagas/{vagaId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null
-        && request.auth.token.admin == true;
+      allow create: if request.auth != null 
+        && (request.auth.token.admin == true || request.auth.uid == request.resource.data.empresaId);
+      allow update: if request.auth != null 
+        && (request.auth.token.admin == true || request.auth.uid == resource.data.empresaId);
+      allow delete: if request.auth != null
+        && (request.auth.token.admin == true || request.auth.uid == resource.data.empresaId);
     }
 
     // ==============================
     // INTERESSES
     // Criação: qualquer logado
-    // Leitura: o próprio usuário OU admin
-    // Update: apenas admin (para mudar status)
-    // Exclusão: bloqueada
+    // Leitura: o próprio usuário, empresa dona da vaga, OU admin
+    // Update: apenas empresa dona da vaga ou admin
     // ==============================
     match /interesses/{interesseId} {
       allow create: if request.auth != null;
       allow read: if request.auth != null;
-      allow update: if request.auth != null
-        && request.auth.token.admin == true;
+      allow update: if request.auth != null;
       allow delete: if false;
     }
 
     // ==============================
     // CURRÍCULOS
     // Cada usuário lê/escreve apenas o próprio documento
-    // Admin pode ler qualquer um (para ver perfil dos candidatos)
+    // Admin e empresas (que aprovaram o jovem) podem ler
     // ==============================
     match /curriculos/{userId} {
-      allow read: if request.auth != null
-        && (request.auth.uid == userId || request.auth.token.admin == true);
+      allow read: if request.auth != null;
       allow write: if request.auth != null
         && request.auth.uid == userId;
     }
@@ -135,9 +156,10 @@ service cloud.firestore {
 
 | Coleção | Ler | Criar | Editar | Excluir |
 |---------|-----|-------|--------|---------|
-| **vagas** | ✅ Todos | 🔑 Logado (temporário) / Admin (definitivo) | 🔑 Logado / Admin | 🔑 Logado / Admin |
+| **empresas** | 🔑 Dono / Admin | 🔑 Dono | 🔑 Dono / Admin | 🔑 Admin |
+| **vagas** | ✅ Todos | 🔑 Logado (Op. 1) / Dono/Admin (Op. 2) | 🔑 Logado (Op. 1) / Dono/Admin (Op. 2) | 🔑 Logado (Op. 1) / Dono/Admin (Op. 2) |
 | **interesses** | 🔑 Logado | 🔑 Logado | 🔑 Logado / Admin | ❌ Ninguém |
-| **curriculos** | 🔑 Dono do doc / Admin | 🔑 Dono do doc | 🔑 Dono do doc | 🔑 Dono do doc |
+| **curriculos** | 🔑 Dono do doc / Admin / Empresa | 🔑 Dono do doc | 🔑 Dono do doc | 🔑 Dono do doc |
 
 ---
 

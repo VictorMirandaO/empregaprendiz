@@ -19,7 +19,7 @@ import { CurriculoData, CURRICULO_VAZIO, carregarCurriculo, calcularProgresso } 
 
 export default function Perfil() {
   const router = useRouter()
-  const { user, logOut, updateUserPhotoUrl } = useAuth()
+  const { user, logOut, updateUserPhotoUrl, userType } = useAuth()
   
   const [showLogoutMsg, setShowLogoutMsg] = React.useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false)
@@ -34,8 +34,10 @@ export default function Perfil() {
   React.useEffect(() => {
     if (user === null && !showLogoutMsg) {
       router.push("/")
+    } else if (userType === "empresa") {
+      router.push("/menu-empresa")
     }
-  }, [user, router, showLogoutMsg])
+  }, [user, userType, router, showLogoutMsg])
 
   React.useEffect(() => {
     if (user && db) {

@@ -5,7 +5,19 @@ import { Bot, MessageSquare, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
 
+import { useAuth } from "@/contextos/AuthContext"
+import { useRouter } from "next/navigation"
+
 export default function AssistentePage() {
+  const { userType } = useAuth()
+  const router = useRouter()
+
+  React.useEffect(() => {
+    if (userType === "empresa") {
+      router.push("/menu-empresa")
+    }
+  }, [userType, router])
+
   return (
     <div className="min-h-screen bg-[var(--background)] flex flex-col items-center px-4 pt-32 pb-20">
       <div className="glass-panel p-8 md:p-12 rounded-3xl border border-[var(--border-color)] max-w-2xl w-full text-center">

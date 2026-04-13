@@ -9,18 +9,32 @@ import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/contextos/AuthContext"
 import { NavbarLogo } from "@/components/ThemeLogo"
+import { buscarEmpresaPorId, Empresa } from "@/servicos/empresas"
 
 
 export function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = React.useState(false)
-  const { user, logOut } = useAuth()
+  const { user, logOut, userType } = useAuth()
+  const [empresaState, setEmpresaState] = React.useState<Empresa | null>(null)
+
+  React.useEffect(() => {
+    if (user && userType === "empresa") {
+       buscarEmpresaPorId(user.uid).then(emp => {
+          if (emp) setEmpresaState(emp)
+       }).catch(console.error)
+    }
+  }, [user, userType])
+
+  const displayName = userType === "empresa" && empresaState ? empresaState.razaoSocial : (user?.displayName || (userType === "empresa" ? "Empresa" : "Aprendiz"))
+  const displayEmail = userType === "empresa" && empresaState ? empresaState.emailCorporativo : user?.email
+  const displayAvatar = userType === "empresa" && empresaState?.logoUrl ? empresaState.logoUrl : (user?.photoURL || "/default-avatar.png")
 
   const navLinks = [
     { href: "/", label: "Início", icon: Search },
-    { href: "/vagas", label: "Explorar", icon: Search },
+    { href: userType === "empresa" ? "/menu-empresa/vagas" : "/vagas", label: "Explorar", icon: Search },
     { href: "/como-funciona", label: "Como Funciona", icon: Info },
-    { href: "/assistente", label: "Assistente IA", icon: Bot },
+    { href: userType === "empresa" ? "/menu-empresa" : "/assistente", label: userType === "empresa" ? "Painel" : "Assistente IA", icon: userType === "empresa" ? Settings : Bot },
   ]
 
   return (
@@ -73,18 +87,26 @@ export function Navbar() {
               {user ? (
                 <div className="relative group">
                    <button className="flex items-center gap-2 px-1 py-1 pr-3 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] hover:bg-black/10 transition-colors">
-                      <img src={user.photoURL || "/default-avatar.png"} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
-                      <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{user.displayName || "Aprendiz"}</span>
+                      <img src={displayAvatar} alt="Avatar" className="w-8 h-8 rounded-full object-cover bg-white" />
+                      <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{displayName}</span>
                    </button>
                    {/* Dropdown Menu */}
                    <div className="absolute right-0 mt-2 w-56 py-2 bg-[var(--surface)] border border-[var(--border-color)] shadow-2xl rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
                       <div className="px-4 py-2 border-b border-[var(--border-color)] mb-2">
-                        <p className="text-sm font-bold text-[var(--foreground)] truncate">{user.displayName}</p>
-                        <p className="text-xs text-[var(--color-neutral-base)] truncate">{user.email}</p>
+                        <p className="text-sm font-bold text-[var(--foreground)] truncate">{displayName}</p>
+                        <p className="text-xs text-[var(--color-neutral-base)] truncate">{displayEmail}</p>
                       </div>
-                      <Link href="/perfil" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-primary)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
-                        <User className="w-4 h-4" /> Meu Perfil
-                      </Link>
+                      
+                      {userType === "empresa" ? (
+                        <Link href="/perfil-empresa" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-accent)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
+                          <User className="w-4 h-4" /> Meu Perfil
+                        </Link>
+                      ) : (
+                        <Link href="/perfil" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-primary)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
+                          <User className="w-4 h-4" /> Meu Perfil
+                        </Link>
+                      )}
+                      
                       <button onClick={logOut} className="w-full flex items-center gap-3 px-4 py-2 mt-1 hover:bg-red-500/10 text-red-500 transition-colors text-sm font-medium text-left">
                         <LogOut className="w-4 h-4" /> Sair da Conta
                       </button>
@@ -150,9 +172,15 @@ export function Navbar() {
               
               {user ? (
                 <>
-                  <Link href="/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-semibold transition-colors">
-                    <User className="w-5 h-5" /> Acessar Meu Perfil
-                  </Link>
+                  {userType === "empresa" ? (
+                    <Link href="/perfil-empresa" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[var(--color-accent)]/10 text-[var(--color-accent)] font-semibold transition-colors">
+                      <User className="w-5 h-5" /> Acessar Meu Perfil
+                    </Link>
+                  ) : (
+                    <Link href="/perfil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-semibold transition-colors">
+                      <User className="w-5 h-5" /> Acessar Meu Perfil
+                    </Link>
+                  )}
                   <button onClick={() => { setIsOpen(false); logOut(); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-500 font-semibold text-left transition-colors">
                     <LogOut className="w-5 h-5" /> Sair
                   </button>

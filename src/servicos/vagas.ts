@@ -34,12 +34,24 @@ export interface Vaga {
   contatoWhatsapp: string;
   contatoEmail: string;
   contatoPresencial: string;
-  canalPreferido: string; // "whatsapp" | "email" | "presencial"
+  contatoSite?: string;
+  canalPreferido: string; // "whatsapp" | "email" | "presencial" | "site"
   ativa: boolean;
   urgente: boolean;
   criadaEm: Timestamp | null;
   atualizadaEm: Timestamp | null;
   totalInteresses: number;
+  
+  // -- NOVOS CAMPOS Fase 1: Empresas --
+  empresaId?: string; 
+  criadoPor?: string; // "admin" | "empresa"
+  estado?: string;
+  turno?: string; // "manha" | "tarde" | "integral"
+  faixaEtariaMin?: number;
+  faixaEtariaMax?: number;
+  escolaridadeMinima?: string;
+  vagasDisponiveis?: number;
+  status?: string; // "ativa" | "pausada" | "encerrada"
 }
 
 export interface VagaFormData {
@@ -57,9 +69,21 @@ export interface VagaFormData {
   contatoWhatsapp: string;
   contatoEmail: string;
   contatoPresencial: string;
+  contatoSite?: string;
   canalPreferido: string;
   ativa: boolean;
   urgente: boolean;
+
+  // -- NOVOS CAMPOS Fase 1: Empresas --
+  empresaId?: string;
+  criadoPor?: string;
+  estado?: string;
+  turno?: string;
+  faixaEtariaMin?: number;
+  faixaEtariaMax?: number;
+  escolaridadeMinima?: string;
+  vagasDisponiveis?: number;
+  status?: string;
 }
 
 export interface Interesse {
@@ -69,7 +93,8 @@ export interface Interesse {
   nomeUsuario: string;
   emailUsuario: string;
   criadoEm: Timestamp | null;
-  status: string; // "pendente" | "visualizado" | "contatado"
+  status: string; // "pendente" | "visualizado" | "em_analise" | "pre_selecionado" | "nao_avancamos" | "contatado"
+  viewedContactAt?: Timestamp | null; // quando a empresa acessou os dados de contato
 }
 
 export interface InteresseComVaga extends Interesse {
@@ -98,6 +123,26 @@ export async function buscarVagasAtivas(): Promise<Vaga[]> {
     });
   } catch (error) {
     console.error("Erro ao buscar vagas ativas:", error);
+    return [];
+  }
+}
+
+export async function buscarVagasPorEmpresa(empresaId: string): Promise<Vaga[]> {
+  if (!db) return [];
+  try {
+    const q = query(
+      collection(db, "vagas"),
+      where("empresaId", "==", empresaId)
+    );
+    const snapshot = await getDocs(q);
+    const vagas = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Vaga));
+    return vagas.sort((a, b) => {
+      const tA = a.criadaEm?.toMillis?.() ?? 0;
+      const tB = b.criadaEm?.toMillis?.() ?? 0;
+      return tB - tA;
+    });
+  } catch (error) {
+    console.error("Erro ao buscar vagas da empresa:", error);
     return [];
   }
 }

@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Bot, X, Send, User } from "lucide-react"
+import { Bot, X, Send } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
+import { usePathname } from "next/navigation"
 
 type Message = {
   role: "user" | "assistant"
@@ -10,10 +11,23 @@ type Message = {
 }
 
 export function ApreAssistant() {
+  const pathname = usePathname()
+  const isEmpresaRoute = pathname.startsWith("/menu-empresa") || pathname.startsWith("/perfil-empresa")
+
   const [isOpen, setIsOpen] = React.useState(false)
-  const [messages, setMessages] = React.useState<Message[]>([
-    { role: "assistant", content: "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" }
-  ])
+  const [messages, setMessages] = React.useState<Message[]>([])
+  
+  React.useEffect(() => {
+    setMessages([
+      { 
+        role: "assistant", 
+        content: isEmpresaRoute 
+          ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar com dúvidas operacionais sobre como publicar vagas, gerenciar candidatos ou o processo de ativação. Como posso ser útil hoje?"
+          : "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" 
+      }
+    ])
+  }, [isEmpresaRoute])
+
   const [input, setInput] = React.useState("")
   const [isLoading, setIsLoading] = React.useState(false)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
@@ -38,7 +52,7 @@ export function ApreAssistant() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMsg })
+        body: JSON.stringify({ message: userMsg, isEmpresa: isEmpresaRoute })
       })
       const data = await res.json()
 
@@ -50,11 +64,18 @@ export function ApreAssistant() {
     }
   }
 
-  const suggestions = [
+  const suggestionsJovem = [
     "O que é Jovem Aprendiz?",
     "Como montar meu currículo?",
     "Direitos do Aprendiz"
   ]
+  const suggestionsEmpresa = [
+    "Como publico uma vaga?",
+    "Status de candidaturas",
+    "Como funciona a seleção?"
+  ]
+
+  const suggestions = isEmpresaRoute ? suggestionsEmpresa : suggestionsJovem
 
   return (
     <>

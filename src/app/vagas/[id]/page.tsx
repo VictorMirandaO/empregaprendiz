@@ -127,13 +127,13 @@ export default function VagaDetalhePage() {
   }
 
   const matchColor = match ? (
-    match.porcentagem >= 70 ? "text-emerald-500" :
-    match.porcentagem >= 40 ? "text-amber-500" : "text-red-400"
+    match.porcentagem >= 70 ? "text-emerald-700 dark:text-emerald-400" :
+    match.porcentagem >= 40 ? "text-amber-700 dark:text-amber-400" : "text-red-600 dark:text-red-400"
   ) : ""
 
   const matchBg = match ? (
-    match.porcentagem >= 70 ? "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20" :
-    match.porcentagem >= 40 ? "from-amber-500/10 to-amber-500/5 border-amber-500/20" : "from-red-500/10 to-red-500/5 border-red-500/20"
+    match.porcentagem >= 70 ? "glass-panel border-emerald-500/30 bg-emerald-500/5" :
+    match.porcentagem >= 40 ? "glass-panel border-amber-500/30 bg-amber-500/5" : "glass-panel border-red-500/30 bg-red-500/5"
   ) : ""
 
   return (
@@ -151,32 +151,37 @@ export default function VagaDetalhePage() {
 
         {/* Match Score Banner */}
         {user && match && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className={`mb-6 p-5 rounded-2xl border bg-gradient-to-r ${matchBg}`}>
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <div className="flex items-center gap-3">
-                <div className={`text-4xl font-black ${matchColor}`}>{match.porcentagem}%</div>
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className={`mb-8 p-5 sm:p-6 rounded-3xl border ${matchBg}`}>
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+              <div className="flex items-center gap-4 shrink-0">
+                <div className={`text-4xl sm:text-5xl font-black ${matchColor}`}>{match.porcentagem}%</div>
                 <div>
-                  <p className={`font-bold ${matchColor}`}>
+                  <p className={`font-bold text-lg leading-tight ${matchColor}`}>
                     {match.porcentagem >= 70 ? "Ótima compatibilidade!" : match.porcentagem >= 40 ? "Compatibilidade moderada" : "Compatibilidade baixa"}
                   </p>
-                  <p className="text-xs text-[var(--color-neutral-base)]">Baseado no seu perfil</p>
+                  <p className="text-sm text-[var(--color-neutral-base)]">Baseado no seu perfil</p>
                 </div>
               </div>
               <div className="flex-1 flex flex-wrap gap-2">
                 {match.detalhes.map((d, i) => (
-                  <span key={i} className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${d.match ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>
-                    {d.match ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                    {d.label}
+                  <span key={i} className={`flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-3 py-2 h-auto whitespace-normal rounded-xl border ${d.match ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400"}`}>
+                    {d.match ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
+                    <span className="leading-tight whitespace-normal break-words">{d.label}</span>
                   </span>
                 ))}
               </div>
             </div>
             {match.detalhes.some(d => !d.match && d.dica) && (
-              <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5">
-                <p className="text-xs font-semibold text-[var(--color-neutral-base)] mb-1">💡 Dicas para melhorar:</p>
-                <ul className="space-y-1">
+              <div className="mt-5 pt-4 border-t border-[var(--border-color)]">
+                <p className="text-sm font-bold text-[var(--foreground)] mb-3 flex items-center gap-2">
+                  <span>💡</span> Dicas para melhorar:
+                </p>
+                <ul className="space-y-2.5">
                   {match.detalhes.filter(d => !d.match && d.dica).map((d, i) => (
-                    <li key={i} className="text-xs text-[var(--color-neutral-base)]">• {d.dica}</li>
+                    <li key={i} className="text-sm text-[var(--color-neutral-base)] flex items-start gap-2">
+                      <span className="text-[var(--color-accent)] shrink-0 mt-0.5">•</span>
+                      <span className="leading-snug">{d.dica}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -185,17 +190,19 @@ export default function VagaDetalhePage() {
         )}
 
         {!user && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 p-5 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <TrendingUp className="w-6 h-6 text-[var(--color-primary)]" />
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-8 p-5 sm:p-6 rounded-3xl glass-panel border border-[var(--color-primary)]/20 bg-gradient-to-r from-[var(--color-primary)]/10 to-transparent">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-6 h-6 text-[var(--color-primary)]" />
+                </div>
                 <div>
-                  <p className="font-bold text-[var(--foreground)]">Crie seu perfil para ver a compatibilidade</p>
-                  <p className="text-xs text-[var(--color-neutral-base)]">Descubra se essa vaga combina com você e entre no Banco de Talentos</p>
+                  <p className="font-bold text-lg text-[var(--foreground)] leading-tight mb-1">Crie seu perfil para ver a compatibilidade</p>
+                  <p className="text-sm text-[var(--color-neutral-base)]">Descubra se essa vaga combina com você e entre no Banco de Talentos</p>
                 </div>
               </div>
-              <Link href="/cadastro">
-                <Button size="sm" className="shrink-0">Criar Perfil Grátis</Button>
+              <Link href="/cadastro" className="w-full sm:w-auto shrink-0">
+                <Button className="w-full sm:w-auto shadow-md">Criar Perfil Grátis</Button>
               </Link>
             </div>
           </motion.div>

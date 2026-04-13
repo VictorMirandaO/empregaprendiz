@@ -10,7 +10,7 @@ import { motion } from "framer-motion"
 
 export default function Cadastro() {
   const router = useRouter()
-  const { signInWithGoogle, signUp, user } = useAuth()
+  const { signInWithGoogle, signUp, user, userType } = useAuth()
   
   const [loadingLocation, setLoadingLocation] = React.useState(false)
   const [locationPrompt, setLocationPrompt] = React.useState(false)
@@ -50,13 +50,7 @@ export default function Cadastro() {
       router.push("/onboarding")
     } catch (error: any) {
       console.error(error)
-      if (error.code === 'auth/email-already-in-use') {
-        setErrorMsg("Este e-mail já está em uso.")
-      } else if (error.code === 'auth/weak-password') {
-        setErrorMsg("A senha deve ter pelo menos 6 caracteres.")
-      } else {
-        setErrorMsg("Erro ao criar conta. Tente novamente.")
-      }
+      setErrorMsg(error.message)
     } finally {
       setLoadingRegister(false)
     }
@@ -64,9 +58,13 @@ export default function Cadastro() {
   
   React.useEffect(() => {
     if (user) {
-      router.push("/onboarding")
+      if (userType === "empresa") {
+        router.push("/menu-empresa")
+      } else {
+        router.push("/onboarding")
+      }
     }
-  }, [user, router])
+  }, [user, userType, router])
 
   return (
     <div className="min-h-screen flex flex-col pt-24 px-4 bg-[var(--background)]">
@@ -132,6 +130,7 @@ export default function Cadastro() {
                 if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val)) {
                   setNome(val);
                 }
+                setErrorMsg("")
               }}
             />
             <input 
@@ -140,7 +139,10 @@ export default function Cadastro() {
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                setErrorMsg("")
+              }}
             />
             {/* Input Inteligente de Localização */}
             <div className="relative">
@@ -179,7 +181,10 @@ export default function Cadastro() {
               className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-colors"
               required
               value={senha}
-              onChange={(e) => setSenha(e.target.value)}
+              onChange={(e) => {
+                setSenha(e.target.value)
+                setErrorMsg("")
+              }}
             />
             
             <div className="flex items-start gap-2 mt-2">

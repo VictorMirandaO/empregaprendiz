@@ -18,7 +18,7 @@ const floatingAnimation = {
 }
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user, userType } = useAuth()
   const { scrollYProgress } = useScroll()
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
   const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.95])
@@ -76,14 +76,14 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-12 flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-lg mx-auto"
         >
-          <Link href="/vagas" className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/menu-empresa" : "/vagas"} className="w-full sm:w-auto">
             <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
-              Ver vagas
+              {userType === "empresa" ? "Acessar Painel" : "Ver vagas"}
             </Button>
           </Link>
-          <Link href={user ? "/curriculo" : "/cadastro"} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/curriculo" : "/cadastro")} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              {user ? "Acessar currículo" : "Criar perfil"}
+              {userType === "empresa" ? "Meu Perfil Empresa" : (user ? "Acessar currículo" : "Criar perfil")}
             </Button>
           </Link>
         </motion.div>
@@ -259,9 +259,9 @@ export default function Home() {
             Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/cadastro">
+            <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/vagas" : "/cadastro")}>
               <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
-                Criar Perfil Grátis
+                {userType === "empresa" ? "Acessar Painel" : (user ? "Explorar Vagas" : "Criar Perfil Grátis")}
               </Button>
             </Link>
             <Link href="/como-funciona">

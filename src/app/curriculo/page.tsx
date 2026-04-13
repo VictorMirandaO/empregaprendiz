@@ -10,7 +10,7 @@ import { CurriculoPreview } from "@/components/curriculo/CurriculoPreview"
 import { CurriculoData, CURRICULO_VAZIO, carregarCurriculo } from "@/servicos/curriculo"
 
 export default function Curriculo() {
-  const { user } = useAuth()
+  const { user, userType } = useAuth()
   const [cvData, setCvData] = React.useState<CurriculoData>(CURRICULO_VAZIO)
   const [showDicas, setShowDicas] = React.useState(false)
   const [dicaText, setDicaText] = React.useState<string[]>([])
@@ -19,6 +19,13 @@ export default function Curriculo() {
   const [isGenerating, setIsGenerating] = React.useState(false)
 
   React.useEffect(() => {
+    if (userType === "empresa") {
+      history.pushState(null, "", "/menu-empresa") 
+      // Usando window.location para casos onde o hook router não está importado ainda se não quisermos add dependency
+      window.location.href = "/menu-empresa"
+      return
+    }
+
     if (user) {
       setCvData((prev) => ({
         ...prev,
@@ -37,7 +44,7 @@ export default function Curriculo() {
         setLoaded(true)
       })
     }
-  }, [user])
+  }, [user, userType])
 
   const handleDownloadPDF = async () => {
     setIsGenerating(true)
