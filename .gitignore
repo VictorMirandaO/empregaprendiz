@@ -56,3 +56,8 @@ firebase-export-*
 *.njsproj
 *.sln
 *.sw?
+
+# deploy artifacts
+standalone.tar.gz
+standalone.zip
+standalone/
