@@ -51,7 +51,7 @@ export default function NossaEquipe() {
     quote: "Educação profissional como porta de entrada para um futuro brilhante.",
     icon: Cpu,
     color: "from-slate-500 to-slate-700",
-    image: "/equipe/ant_fernandes.jpg" 
+    image: "/apoio/ant_fernandes.jpg" 
   }
 
   const apoio = { 
