@@ -67,7 +67,7 @@ export function CurriculoPreview({ dados }: CurriculoPreviewProps) {
           {dados.competencias.map((c, i) => (
             <div key={i} className="flex justify-between items-center mb-0.5">
               <span className="text-[0.72em]" style={{ color: hasSidebar ? cores.sidebarText : cores.text }}>{c.nome}</span>
-              <span className="text-[0.55em] opacity-60" style={{ color: hasSidebar ? cores.sidebarText : cores.textLight }}>{c.nivel}</span>
+
             </div>
           ))}
         </div>
@@ -92,9 +92,8 @@ export function CurriculoPreview({ dados }: CurriculoPreviewProps) {
           {dados.idiomas.map((id, i) => (
             <div key={i} className="flex justify-between items-center mb-0.5">
               <span className="text-[0.72em]" style={{ color: hasSidebar ? cores.sidebarText : cores.text }}>
-                {id.nome}{id.dominios && id.dominios.length > 0 && id.nivel !== "Nativo" ? ` — (${id.dominios.join(', ')})` : ""}
+                {id.nome}{id.dominios && id.dominios.length > 0 ? ` — (${id.dominios.join(', ')})` : ""}
               </span>
-              <span className="text-[0.55em] opacity-60" style={{ color: hasSidebar ? cores.sidebarText : cores.textLight }}>{id.nivel}</span>
             </div>
           ))}
         </div>

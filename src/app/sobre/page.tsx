@@ -21,7 +21,7 @@ export default function SobreProjeto() {
     {
       icon: Sparkles,
       title: "A Nossa Solução",
-      desc: "Centralizamos oportunidades reais de empresas parceiras, orientamos sobre o universo corporativo com Inteligência Artificial e garantimos autonomia e clareza digital."
+      desc: "[AGUARDANDO NOVO TEXTO DA EQUIPE: Insira aqui a nova descrição da Nossa Solução fornecida pelo time de conteúdo.]"
     },
     {
       icon: BookOpen,

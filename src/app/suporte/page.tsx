@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { HelpCircle, Mail, MessageSquare, Phone, Instagram, Linkedin } from "lucide-react"
 
 export default function SuportePage() {
@@ -25,9 +26,9 @@ export default function SuportePage() {
             <p className="text-[var(--color-neutral-base)] mb-6">
               Nossa inteligência artificial pode te ajudar em segundos com dúvidas sobre a plataforma, estágios e currículos.
             </p>
-            <button className="bg-[var(--color-primary)] text-white px-6 py-2.5 rounded-full font-medium w-full mt-auto hover:bg-[var(--color-primary-hover)] transition-colors">
+            <Link href="/assistente" className="bg-[var(--color-primary)] text-white px-6 py-2.5 rounded-full font-medium w-full mt-auto block text-center hover:bg-[var(--color-primary-hover)] transition-colors">
               Abrir Assistente
-            </button>
+            </Link>
           </div>
 
           <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] flex flex-col items-center text-center">
@@ -38,8 +39,8 @@ export default function SuportePage() {
             <p className="text-[var(--color-neutral-base)] mb-6">
               Para empresas que desejam publicar vagas, ou suporte técnico mais complexo, fale com nossa equipe.
             </p>
-            <a href="mailto:contato@empregaaprendiz.com" className="bg-[var(--foreground)] hover:bg-[var(--color-neutral-dark)] text-[var(--background)] px-6 py-2.5 rounded-full font-medium w-full mt-auto block text-center transition-colors">
-              contato@empregaaprendiz.com
+            <a href="mailto:suporte@empregaprendiz.com.br" className="bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] px-6 py-2.5 rounded-full font-medium w-full mt-auto block text-center transition-opacity">
+              suporte@empregaprendiz.com.br
             </a>
           </div>
         </div>

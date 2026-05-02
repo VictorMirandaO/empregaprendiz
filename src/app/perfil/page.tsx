@@ -6,20 +6,20 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
-import { FileText, MapPin, Briefcase, Edit3, HeartHandshake, CheckCircle2, ShieldAlert, Bot, MailWarning, Heart, Clock, Download, Loader2 } from "lucide-react"
+import { FileText, MapPin, Briefcase, Edit3, HeartHandshake, CheckCircle2, ShieldAlert, Bot, MailWarning, Heart, Clock, Download, Loader2, Eye, EyeOff } from "lucide-react"
 import { db, storage } from "@/servicos/firebase"
 import imageCompression from 'browser-image-compression'
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { doc, getDoc } from "firebase/firestore"
 import { deleteUser, sendEmailVerification } from "firebase/auth"
-import { buscarInteressesPorUsuario, formatarDataRelativa, InteresseComVaga } from "@/servicos/vagas"
+
 import { CurriculoEditor } from "@/components/curriculo/CurriculoEditor"
 import { CurriculoPreview } from "@/components/curriculo/CurriculoPreview"
 import { CurriculoData, CURRICULO_VAZIO, carregarCurriculo, calcularProgresso } from "@/servicos/curriculo"
 
 export default function Perfil() {
   const router = useRouter()
-  const { user, logOut, updateUserPhotoUrl, userType } = useAuth()
+  const { user, logOut, updateUserPhotoUrl } = useAuth()
   
   const [showLogoutMsg, setShowLogoutMsg] = React.useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false)
@@ -28,16 +28,14 @@ export default function Perfil() {
   const [isUploadingFoto, setIsUploadingFoto] = React.useState(false)
   
   const [cvData, setCvData] = React.useState<CurriculoData>(CURRICULO_VAZIO)
-  const [interesses, setInteresses] = React.useState<InteresseComVaga[]>([])
+
   const [showPreview, setShowPreview] = React.useState(false)
 
   React.useEffect(() => {
     if (user === null && !showLogoutMsg) {
       router.push("/")
-    } else if (userType === "empresa") {
-      router.push("/menu-empresa")
     }
-  }, [user, userType, router, showLogoutMsg])
+  }, [user, router, showLogoutMsg])
 
   React.useEffect(() => {
     if (user && db) {
@@ -57,15 +55,13 @@ export default function Perfil() {
         }
       })
 
-      // Buscar interesses
-      buscarInteressesPorUsuario(user.uid).then(setInteresses).catch(console.error)
+
     }
   }, [user])
 
   const TABS = [
     { id: "geral", label: "Visão Geral", icon: UserIcon },
-    { id: "curriculo", label: "Meu Currículo", icon: FileText },
-    { id: "interesses", label: "Meus Interesses", icon: Heart },
+    { id: "curriculo", label: "Meu Currículo", icon: FileText }
   ]
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -291,10 +287,20 @@ export default function Perfil() {
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] text-center flex flex-col items-center justify-center min-h-[200px]">
-                  <Briefcase className="w-12 h-12 text-[var(--color-neutral-base)]/50 mb-4" />
-                  <h4 className="text-xl font-bold text-[var(--foreground)] mb-2">0 Candidaturas</h4>
-                  <p className="text-[var(--color-neutral-base)] mb-6 font-medium">Você ainda não enviou seu currículo para nenhuma vaga.</p>
-                  <Link href="/vagas"><Button variant="outline" className="rounded-full shadow-sm">Procurar Vagas</Button></Link>
+                  {cvData.visivelParaEmpresas ? (
+                    <Eye className="w-12 h-12 text-emerald-500 mb-4" />
+                  ) : (
+                    <EyeOff className="w-12 h-12 text-[var(--color-neutral-base)]/50 mb-4" />
+                  )}
+                  <h4 className="text-xl font-bold text-[var(--foreground)] mb-2">Visibilidade</h4>
+                  <p className="text-[var(--color-neutral-base)] mb-6 font-medium">
+                    {cvData.visivelParaEmpresas 
+                      ? "Seu perfil está visível para empresas que buscam talentos na Vitrine." 
+                      : "Seu perfil está oculto. Empresas não podem te encontrar na Vitrine."}
+                  </p>
+                  <Button variant="outline" className="rounded-full shadow-sm" onClick={() => setActiveTab("curriculo")}>
+                    Alterar Configuração
+                  </Button>
                 </div>
                 <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] text-center flex flex-col items-center justify-center min-h-[200px] border-[var(--color-primary)]/20 bg-gradient-to-t from-[var(--color-primary)]/5 to-transparent">
                   <Bot className="w-12 h-12 text-[var(--color-primary)] mb-4" />
@@ -388,62 +394,7 @@ export default function Perfil() {
             </motion.div>
           )}
 
-          {activeTab === "interesses" && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-              {interesses.length > 0 ? (
-                <>
-                  <p className="text-[var(--color-neutral-base)] font-medium">Vagas em que você demonstrou interesse ({interesses.length})</p>
-                  {interesses.map((interesse, i) => (
-                    <motion.div
-                      key={interesse.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[var(--color-primary)]/30 transition-colors"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-black text-xl shrink-0">
-                          {interesse.vagaEmpresa?.charAt(0) || "?"}
-                        </div>
-                        <div>
-                          <h4 className="font-bold text-[var(--foreground)]">{interesse.vagaTitulo || "Vaga"}</h4>
-                          <p className="text-sm text-[var(--color-neutral-base)]">{interesse.vagaEmpresa || "Empresa"}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1 text-xs text-[var(--color-neutral-base)]">
-                          <Clock className="w-3.5 h-3.5" /> {formatarDataRelativa(interesse.criadoEm)}
-                        </span>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
-                          interesse.status === 'contatado' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : interesse.status === 'visualizado' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                        }`}>
-                          {interesse.status}
-                        </span>
-                        <Link href={`/vagas/${interesse.vagaId}`}>
-                          <Button variant="outline" size="sm" className="rounded-lg">Ver Vaga</Button>
-                        </Link>
-                      </div>
-                    </motion.div>
-                  ))}
-                </>
-              ) : (
-                <div className="glass-panel p-12 text-center rounded-3xl border border-[var(--border-color)] flex flex-col items-center justify-center min-h-[400px]">
-                  <div className="w-24 h-24 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full flex items-center justify-center mb-6 shadow-inner">
-                    <Heart className="w-12 h-12" />
-                  </div>
-                  <h3 className="text-3xl font-display font-bold text-[var(--foreground)] mb-4">Nenhum interesse ainda</h3>
-                  <p className="text-[var(--color-neutral-base)] max-w-md mx-auto mb-8 text-lg font-medium leading-relaxed">
-                    Quando você demonstrar interesse em vagas, elas aparecerão aqui para você acompanhar.
-                  </p>
-                  <Link href="/vagas">
-                    <Button size="lg" className="rounded-full px-10 h-14 font-bold bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 shadow-xl border-none text-white">Explorar Oportunidades</Button>
-                  </Link>
-                </div>
-              )}
-            </motion.div>
-          )}
+
         </div>
       </div>
     </div>

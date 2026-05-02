@@ -67,7 +67,7 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mt-8 text-lg md:text-2xl text-[var(--color-neutral-base)] max-w-3xl mx-auto font-medium"
         >
-          Conectamos você às melhores vagas de Jovem Aprendiz e Estágio, com uma linguagem que você entende e um processo que realmente funciona.
+          Conectamos você diretamente aos recrutadores através de uma Vitrine de Talentos, com uma linguagem que você entende e um processo que valoriza quem você é.
         </motion.p>
 
         <motion.div 
@@ -76,14 +76,14 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-12 flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-lg mx-auto"
         >
-          <Link href={userType === "empresa" ? "/menu-empresa" : "/vagas"} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/menu-empresa" : "/vitrine"} className="w-full sm:w-auto">
             <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
-              {userType === "empresa" ? "Acessar Painel" : "Ver vagas"}
+              {userType === "empresa" ? "Acessar Painel" : "Explorar Vitrine"}
             </Button>
           </Link>
-          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/curriculo" : "/cadastro")} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/perfil" : "/cadastro")} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              {userType === "empresa" ? "Meu Perfil Empresa" : (user ? "Acessar currículo" : "Criar perfil")}
+              {userType === "empresa" ? "Meu Perfil Empresa" : (user ? "Meu Currículo / Perfil" : "Criar Perfil Jovem")}
             </Button>
           </Link>
         </motion.div>
@@ -133,8 +133,8 @@ export default function Home() {
             {[
               {
                 icon: CheckCircle2,
-                title: "Foco 100% no Iniciante",
-                desc: "Não pedimos experiência prévia. Todas as vagas aqui são para quem quer aprender e dar o primeiro passo.",
+                title: "Você é a Vitrine",
+                desc: "Esqueça a busca infinita por vagas. Aqui você cria seu perfil e as empresas que procuram ativamente pelo seu talento.",
                 color: "text-emerald-500",
                 bg: "bg-emerald-500/10",
                 border: "border-emerald-500/20"
@@ -199,8 +199,8 @@ export default function Home() {
                 {[
                   { title: "Descoberta", desc: "Você entende a plataforma, lê dicas e tira dúvidas com a Apre sem precisar se cadastrar." },
                   { title: "Onboarding Simplificado", desc: "Cria seu perfil em 5 passos rápidos. Pergunta seu interesse, não seus defeitos." },
-                  { title: "Match de Vagas", desc: "O sistema te mostra vagas que fazem sentido pro seu momento e local." },
-                  { title: "Candidatura", desc: "Com 1 clique você envia seu perfil ou baixa o PDF focado no primeiro emprego." }
+                  { title: "Sua Vitrine", desc: "Seu perfil ganha um nível e fica disponível para empresas que buscam talentos como você." },
+                  { title: "Match Ativo", desc: "As empresas acessam a vitrine, encontram seu perfil e desbloqueiam seu contato diretamente." }
                 ].map((step, i) => (
                   <motion.div 
                     key={i}
@@ -259,9 +259,9 @@ export default function Home() {
             Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/vagas" : "/cadastro")}>
+            <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/vitrine" : "/cadastro")}>
               <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
-                {userType === "empresa" ? "Acessar Painel" : (user ? "Explorar Vagas" : "Criar Perfil Grátis")}
+                {userType === "empresa" ? "Acessar Painel" : (user ? "Explorar Vitrine" : "Criar Perfil Jovem")}
               </Button>
             </Link>
             <Link href="/como-funciona">

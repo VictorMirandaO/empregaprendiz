@@ -2,11 +2,14 @@
 
 import * as React from "react"
 import { motion } from "framer-motion"
-import { ShieldCheck, FileText, CheckCircle2, UserPlus, Search, Send, ArrowRight } from "lucide-react"
+import { ShieldCheck, FileText, CheckCircle2, UserPlus, Eye, Send, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/Button"
+import { useAuth } from "@/contextos/AuthContext"
 
 export default function ComoFunciona() {
+  const { user } = useAuth()
+
   const steps = [
     {
       icon: UserPlus,
@@ -23,16 +26,16 @@ export default function ComoFunciona() {
       bgColor: "bg-purple-500/10"
     },
     {
-      icon: Search,
-      title: "3. Explore as Vagas",
-      desc: "Navegue por oportunidades reais de aprendizagem parceiras do SEST SENAT. Vagas validadas, seguras e focadas na primeira oportunidade.",
+      icon: Eye,
+      title: "3. Entre na Vitrine de Talentos",
+      desc: "Seu perfil é publicado de forma profissional em nossa vitrine exclusiva. Lá, empresas validadas procuram ativamente por jovens com o seu potencial, avaliando suas habilidades reais.",
       color: "text-[var(--color-accent)]",
       bgColor: "bg-[var(--color-accent)]/10"
     },
     {
       icon: Send,
-      title: "4. Apenas um Clique",
-      desc: "Encontrou a vaga ideal? Clique em 'Candidatar-se'. Seu perfil é enviado diretamente para a empresa, sem formulários repetitivos.",
+      title: "4. Seja Convidado",
+      desc: "Diferente de sistemas comuns de vagas, aqui as empresas vêm até você! Quando o RH se interessar pelo seu perfil, a empresa enviará um convite direto para você realizar uma entrevista.",
       color: "text-emerald-500",
       bgColor: "bg-emerald-500/10"
     }
@@ -131,9 +134,9 @@ export default function ComoFunciona() {
           <p className="text-xl text-[var(--color-neutral-base)] mb-8 max-w-2xl mx-auto font-medium">
             Não perca tempo com portais confusos. Junte-se milhares de jovens que já estão traçando seu futuro.
           </p>
-          <Link href="/vagas">
+          <Link href={user ? "/vitrine" : "/cadastro"}>
             <Button size="lg" className="rounded-full px-10 h-14 font-bold text-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-white shadow-xl shadow-[var(--color-primary)]/20 transition-all hover:-translate-y-1">
-              Ver Vagas Disponíveis <ArrowRight className="w-5 h-5 ml-2" />
+              Comece Agora <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>
         </motion.div>

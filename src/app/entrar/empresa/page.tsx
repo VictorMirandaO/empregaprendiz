@@ -4,12 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
+import { CustomSelect } from "@/components/ui/CustomSelect"
 import { ArrowLeft, Building2 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth"
 import { auth } from "@/servicos/firebase"
-import { criarEmpresa, buscarEmpresaPorId } from "@/servicos/empresas"
+import { criarEmpresa, buscarEmpresaPorId, atualizarEmpresa } from "@/servicos/empresas"
 import { useAuth } from "@/contextos/AuthContext"
+import { gerarCodigoAtivacao, hashSenha, enviarEmailAtivacao } from "@/servicos/email"
 
 const DOMINIOS_BLOQUEADOS = [
   'gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br',
@@ -130,7 +132,14 @@ export default function EmpresaAuth() {
         throw new Error("Erro de permissão no Firestore: As Regras de Segurança não estão permitindo gravar a empresa. Por favor, atualize as rules do Firebase.")
       }
 
-      // TODO: Firebase send custom email or Resend
+      const codigoAtivacao = gerarCodigoAtivacao()
+      const hash = await hashSenha(codigoAtivacao)
+      
+      await atualizarEmpresa(cred.user.uid, {
+        senhaAcessoHash: hash
+      })
+      
+      await enviarEmailAtivacao(email, codigoAtivacao, nomeEmpresa)
       
       setTab("sucesso")
     } catch (err: any) {
@@ -147,9 +156,9 @@ export default function EmpresaAuth() {
   return (
     <div className="min-h-screen flex items-center justify-center py-20 px-4 bg-[var(--background)]">
       <div className="absolute top-8 left-4 md:left-8">
-        <Link href="/entrar" className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors">
+        <Link href="/" className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors">
           <ArrowLeft className="w-5 h-5" />
-          <span>Voltar</span>
+          <span>Voltar ao Início</span>
         </Link>
       </div>
 
@@ -301,20 +310,20 @@ export default function EmpresaAuth() {
                   </div>
                   <div>
                     <label className="block text-sm mb-1 text-[var(--color-neutral-base)]">Segmento</label>
-                    <select 
+                    <CustomSelect 
                       value={segmento}
-                      onChange={e => setSegmento(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent focus:border-[var(--color-accent)] outline-none transition-colors text-[var(--foreground)]"
-                    >
-                      <option value="">Selecione...</option>
-                      <option value="Tecnologia">Tecnologia / TI</option>
-                      <option value="Comercio">Comércio / Varejo</option>
-                      <option value="Industria">Indústria</option>
-                      <option value="Servicos">Serviços</option>
-                      <option value="Saude">Saúde</option>
-                      <option value="Educacao">Educação</option>
-                      <option value="Outros">Outros</option>
-                    </select>
+                      onChange={setSegmento}
+                      options={[
+                        { label: "Tecnologia / TI", value: "Tecnologia" },
+                        { label: "Comércio / Varejo", value: "Comercio" },
+                        { label: "Indústria", value: "Industria" },
+                        { label: "Serviços", value: "Servicos" },
+                        { label: "Saúde", value: "Saude" },
+                        { label: "Educação", value: "Educacao" },
+                        { label: "Outros", value: "Outros" }
+                      ]}
+                      required
+                    />
                   </div>
                 </div>
 
@@ -331,23 +340,40 @@ export default function EmpresaAuth() {
                   </div>
                   <div>
                     <label className="block text-sm mb-1 text-[var(--color-neutral-base)]">Estado *</label>
-                    <select 
+                    <CustomSelect 
                       value={estado}
-                      onChange={e => setEstado(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-transparent focus:border-[var(--color-accent)] outline-none transition-colors text-[var(--foreground)]"
+                      onChange={setEstado}
+                      options={[
+                        { label: "Acre", value: "AC" },
+                        { label: "Alagoas", value: "AL" },
+                        { label: "Amapá", value: "AP" },
+                        { label: "Amazonas", value: "AM" },
+                        { label: "Bahia", value: "BA" },
+                        { label: "Ceará", value: "CE" },
+                        { label: "Distrito Federal", value: "DF" },
+                        { label: "Espírito Santo", value: "ES" },
+                        { label: "Goiás", value: "GO" },
+                        { label: "Maranhão", value: "MA" },
+                        { label: "Mato Grosso", value: "MT" },
+                        { label: "Mato Grosso do Sul", value: "MS" },
+                        { label: "Minas Gerais", value: "MG" },
+                        { label: "Pará", value: "PA" },
+                        { label: "Paraíba", value: "PB" },
+                        { label: "Paraná", value: "PR" },
+                        { label: "Pernambuco", value: "PE" },
+                        { label: "Piauí", value: "PI" },
+                        { label: "Rio de Janeiro", value: "RJ" },
+                        { label: "Rio Grande do Norte", value: "RN" },
+                        { label: "Rio Grande do Sul", value: "RS" },
+                        { label: "Rondônia", value: "RO" },
+                        { label: "Roraima", value: "RR" },
+                        { label: "Santa Catarina", value: "SC" },
+                        { label: "São Paulo", value: "SP" },
+                        { label: "Sergipe", value: "SE" },
+                        { label: "Tocantins", value: "TO" }
+                      ]}
                       required
-                    >
-                      <option value="">Selecione...</option>
-                      <option value="SP">São Paulo</option>
-                      <option value="RJ">Rio de Janeiro</option>
-                      <option value="MG">Minas Gerais</option>
-                      <option value="RS">Rio Grande do Sul</option>
-                      <option value="PR">Paraná</option>
-                      <option value="SC">Santa Catarina</option>
-                      <option value="BA">Bahia</option>
-                      <option value="PE">Pernambuco</option>
-                      <option value="CE">Ceará</option>
-                    </select>
+                    />
                   </div>
                 </div>
 

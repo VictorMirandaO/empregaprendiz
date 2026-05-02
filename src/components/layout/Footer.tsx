@@ -1,6 +1,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { FooterLogo } from "@/components/ThemeLogo"
+import { Instagram, Linkedin, Mail, MessageCircle } from "lucide-react"
 
 
 export function Footer() {
@@ -18,8 +19,7 @@ export function Footer() {
           <p className="text-base text-[var(--color-neutral-base)] max-w-sm mb-6 leading-relaxed">
             Uma iniciativa independente do SEST SENAT Serra Verde para democratizar o acesso transparente ao mercado de trabalho jovem.
           </p>
-          <div className="flex gap-4">
-            {/* Social or institutional badges placeholder */}
+          <div className="flex gap-4 mb-6">
             <div className="text-xs font-semibold px-3 py-1 bg-black/5 dark:bg-white/5 rounded-full border border-[var(--border-color)]">
               Inovação 2026
             </div>
@@ -27,12 +27,27 @@ export function Footer() {
               100% Gratuito
             </div>
           </div>
+          <div className="flex gap-4">
+            <a href="https://wa.me/5599999999999?text=Olá,%20gostaria%20de%20tirar%20uma%20dúvida%20sobre%20o%20Emprega%20Aprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-emerald-500 hover:border-emerald-500 transition-colors">
+              <MessageCircle className="w-5 h-5" />
+            </a>
+            <a href="https://instagram.com/empregaprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-pink-500 hover:border-pink-500 transition-colors">
+              <Instagram className="w-5 h-5" />
+            </a>
+            <a href="https://linkedin.com/company/empregaprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-blue-500 hover:border-blue-500 transition-colors">
+              <Linkedin className="w-5 h-5" />
+            </a>
+            <a href="mailto:suporte@empregaprendiz.com.br" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] transition-colors">
+              <Mail className="w-5 h-5" />
+            </a>
+          </div>
         </div>
 
         <div>
           <h4 className="font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider text-sm">Plataforma</h4>
           <nav className="flex flex-col gap-3 text-sm font-medium text-[var(--color-neutral-base)]">
-            <Link href="/vagas" className="hover:text-[var(--color-primary)] transition-colors w-fit">Encontrar Vagas</Link>
+            <Link href="/vitrine" className="hover:text-[var(--color-primary)] transition-colors w-fit">Vitrine de Talentos</Link>
+            <Link href="/cursos" className="hover:text-[var(--color-primary)] transition-colors w-fit">Cursos Gratuitos</Link>
             <Link href="/como-funciona" className="hover:text-[var(--color-primary)] transition-colors w-fit">Como Funciona</Link>
             <Link href="/assistente" className="hover:text-[var(--color-primary)] transition-colors w-fit">Apre IA</Link>
           </nav>

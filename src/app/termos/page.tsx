@@ -107,7 +107,7 @@ export default function TermosPage() {
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 mt-0.5 font-bold">✓</span>
-                        <span className="leading-relaxed"><strong>Aproximamos você do RH Local:</strong> Suas informações profissionais (Whatsapp, e-mail, e descrição de habilidades) ficam visíveis de forma restrita APENAS para as empresas conveniadas quando você demonstra interesse em uma vaga, facilitando que o recrutador mande mensagem para você.</span>
+                        <span className="leading-relaxed"><strong>Aproximamos você do RH Local:</strong> Suas informações profissionais (Whatsapp, e-mail e descrição de habilidades) ficam visíveis na nossa Vitrine de Talentos APENAS para as empresas conveniadas e previamente verificadas. O recrutador pode navegar e solicitar o desbloqueio do seu contato.</span>
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 mt-0.5 font-bold">✓</span>
@@ -173,8 +173,8 @@ export default function TermosPage() {
                       <p className="font-bold text-[var(--color-primary)] tracking-widest text-xs uppercase mb-2">Canal Oficial do Encarregado (DPO)</p>
                       <h4 className="text-xl font-bold text-[var(--foreground)] mb-3">Dúvidas? Exercício de exclusão da conta?</h4>
                       <p className="mb-6 max-w-sm mx-auto text-sm text-[var(--color-neutral-base)]">Estamos perfeitamente abertos a auxiliar os requerimentos através do protocolo oficial (Enviaremos um comprovante de recebimento em até 48 horas úteis).</p>
-                      <a href="mailto:contato@empregaprendiz.com.br" className="inline-flex items-center justify-center px-8 py-3.5 bg-[var(--color-primary)] text-white hover:bg-[var(--color-accent)] font-bold rounded-xl transition-all hover:scale-105 active:scale-95 shadow-md shadow-[var(--color-primary)]/20">
-                        contato@empregaprendiz.com.br
+                      <a href="mailto:suporte@empregaprendiz.com.br" className="inline-flex items-center justify-center px-8 py-3.5 bg-[var(--color-primary)] text-white hover:bg-[var(--color-accent)] font-bold rounded-xl transition-all hover:scale-105 active:scale-95 shadow-md shadow-[var(--color-primary)]/20">
+                        suporte@empregaprendiz.com.br
                       </a>
                     </div>
                   </motion.div>
@@ -198,8 +198,8 @@ export default function TermosPage() {
                       <strong>ISENÇÃO DE ELO LABORAL:</strong> O SEST SENAT Serra Verde, o time interno, a própria iniciativa autônoma do projeto ou os desenvolvedores programáticos <strong>não garantem a contratação em nenhuma etapa ou formato</strong>. O Emprega Aprendiz restringe-se legal e exclusivamente à postura de Painel Intermediário sem fins lucrativos ou comissionais sobre seu sucesso com os contratantes. Não possuímos e não assumimos o polo formal da responsabilidade celetista sobre o Jovem Aprendiz durante, antes e tampouco após sua contratação pela empresa.
                     </p>
                     
-                    <h3 className="text-xl font-bold text-[var(--foreground)] mt-10 mb-4">B. Responsabilidade Operacional nas Postagens das Vagas</h3>
-                    <p>O esforço do projeto concentra-se em trazer propostas sérias, contudo as divulgações, a formatação dos campos como "Valores de Remuneração" e as convocações finais de Estágios, descansam irredutivelmente sobre a conduta das companhias (empresas privadas independentes) hospedadas no painel. Assuntos como denúncias de jornadas ilegais ou omissão de pagamentos das empresas finalistas transcendem as alçadas de nosso código e administração.</p>
+                    <h3 className="text-xl font-bold text-[var(--foreground)] mt-10 mb-4">B. Responsabilidade Operacional na Vitrine de Talentos</h3>
+                    <p>O esforço do projeto concentra-se em dar visibilidade aos jovens em busca da primeira oportunidade. Contudo, as visualizações de perfil e as convocações finais para entrevistas e contratações descansam irredutivelmente sobre a conduta das companhias (empresas parceiras verificadas) hospedadas no painel. O contato será feito diretamente pela empresa com o jovem, após desbloqueio do perfil. Assuntos como denúncias de jornadas ilegais ou omissão de pagamentos das empresas finalistas transcendem as alçadas de nosso código e administração.</p>
                     
                     <h3 className="text-xl font-bold text-[var(--foreground)] mt-10 mb-4">C. Violações do Termo de Uso da Comunidade Menor</h3>
                     <p>O indivíduo usuário submente-se à censura administrativa das contas por intermédio e avaliação da moderação em caso das referidas violações expostas a seguir:</p>

@@ -81,6 +81,10 @@ export interface CurriculoData {
   // Metadados
   visivelParaEmpresas: boolean;
   templateId: string;
+
+  totalVisualizacoes: number;
+  totalFavoritos: number;
+  totalDesbloqueios: number;
 }
 
 // ============================================================
@@ -109,7 +113,10 @@ export const CURRICULO_VAZIO: CurriculoData = {
   areasInteresse: [],
   idiomas: [{ nome: "Português", nivel: "Nativo" }],
   visivelParaEmpresas: true,
-  templateId: "classico-azul",
+  templateId: "padrao",
+  totalVisualizacoes: 0,
+  totalFavoritos: 0,
+  totalDesbloqueios: 0,
 };
 
 // ============================================================
@@ -224,7 +231,10 @@ function migrarDadosAntigos(data: any): CurriculoData {
       data.visivelParaEmpresas !== undefined
         ? data.visivelParaEmpresas
         : true,
-    templateId: data.templateId || "classico-azul",
+    templateId: data.templateId || "padrao",
+    totalVisualizacoes: data.totalVisualizacoes || 0,
+    totalFavoritos: data.totalFavoritos || 0,
+    totalDesbloqueios: data.totalDesbloqueios || 0,
   };
 }
 

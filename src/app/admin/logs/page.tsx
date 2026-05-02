@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowLeft, Bot, MessageSquare, AlertCircle } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 
-import { buscarLogsIa, IaLog, formatarDataRelativa } from "@/servicos/vagas"
+import { buscarLogsIa, IaLog, formatarDataRelativa } from "@/servicos/ia"
 
 export default function LogsIaPage() {
   const [logs, setLogs] = React.useState<IaLog[]>([])

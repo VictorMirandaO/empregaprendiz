@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Search, Info, Bot, User, Menu, X, Settings, LogOut } from "lucide-react"
+import { Search, Info, Bot, User, Menu, X, Settings, LogOut, LayoutDashboard, BookOpen } from "lucide-react"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
@@ -32,9 +32,10 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Início", icon: Search },
-    { href: userType === "empresa" ? "/menu-empresa/vagas" : "/vagas", label: "Explorar", icon: Search },
+    { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
+    { href: "/cursos", label: "Cursos Gratuitos", icon: BookOpen },
     { href: "/como-funciona", label: "Como Funciona", icon: Info },
-    { href: userType === "empresa" ? "/menu-empresa" : "/assistente", label: userType === "empresa" ? "Painel" : "Assistente IA", icon: userType === "empresa" ? Settings : Bot },
+    { href: userType === "empresa" ? "/menu-empresa" : "/dashboard", label: userType === "empresa" ? "Painel" : "Dashboard", icon: userType === "empresa" ? Settings : LayoutDashboard },
   ]
 
   return (
@@ -44,7 +45,7 @@ export function Navbar() {
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="glass-panel flex items-center justify-between px-4 py-3 rounded-full w-full max-w-5xl shadow-sm transition-all border-b-0"
+          className="glass-panel flex items-center justify-between px-6 md:px-8 py-3 rounded-full w-full max-w-6xl shadow-sm transition-all border-b-0"
         >
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group px-2">
@@ -56,14 +57,14 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-2 px-1">
-            <div className="flex bg-black/[0.03] dark:bg-white/[0.03] rounded-full p-1.5 border border-black/5 dark:border-white/5">
+            <div className="flex items-center gap-1 bg-black/[0.03] dark:bg-white/[0.03] rounded-full p-1.5 border border-black/5 dark:border-white/5">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
+                    className={`relative px-5 py-2 rounded-full text-[13px] whitespace-nowrap font-semibold transition-colors ${
                       isActive 
                         ? "text-white bg-[var(--color-primary)] shadow-md" 
                         : "text-[var(--color-neutral-base)] hover:text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5"

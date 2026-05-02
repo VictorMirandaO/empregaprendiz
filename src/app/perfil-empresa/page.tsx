@@ -11,7 +11,6 @@ import { db, storage } from "@/servicos/firebase"
 import imageCompression from 'browser-image-compression'
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { buscarEmpresaPorId, atualizarEmpresa, Empresa } from "@/servicos/empresas"
-import { buscarVagasPorEmpresa, buscarInteressesPorVaga } from "@/servicos/vagas"
 
 // Extrai Magic Bytes para validação real do arquivo no frontend (antes de enviar ao storage)
 async function validateImageMagicBytes(file: File): Promise<boolean> {
@@ -100,9 +99,8 @@ export default function PerfilEmpresa() {
   
   // Stats
   const [metricas, setMetricas] = React.useState({
-    vagasAtivas: 0,
-    totalCandidaturas: 0,
-    candidatosPreSelecionados: 0
+    totalFavoritos: 0,
+    totalDesbloqueados: 0
   })
 
   // Has changes
@@ -145,19 +143,10 @@ export default function PerfilEmpresa() {
         setTelefone(emp.telefone || "")
         setDescricao(emp.descricao || "")
 
-        // Carregar stats
-        const vagas = await buscarVagasPorEmpresa(user.uid)
-        let totalCand = 0
-        let preCand = 0
-        for (const v of vagas) {
-          const interesses = await buscarInteressesPorVaga(v.id)
-          totalCand += interesses.length
-          preCand += interesses.filter(i => i.status === "pre_selecionado").length
-        }
+        // TODO: Métrica simplificada. No futuro buscar das interacoes se necessário.
         setMetricas({
-          vagasAtivas: vagas.filter(v => v.status === "ativa").length,
-          totalCandidaturas: totalCand,
-          candidatosPreSelecionados: preCand
+          totalFavoritos: 0,
+          totalDesbloqueados: 0
         })
 
       } catch (err) {
@@ -397,23 +386,11 @@ export default function PerfilEmpresa() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-5">Engajamento Atual</h3>
               
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                   <div className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-                     <Briefcase className="w-4 h-4 text-blue-500" /> Vagas Ativas
-                   </div>
-                   <span className="font-bold">{metricas.vagasAtivas}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                   <div className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-                     <Mail className="w-4 h-4 text-purple-500" /> Candidaturas Recebidas
-                   </div>
-                   <span className="font-bold">{metricas.totalCandidaturas}</span>
-                </div>
                 <div className="flex items-center justify-between border-t border-[var(--border-color)] pt-4 mt-2">
                    <div className="flex items-center gap-2 text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                     <CheckCircle2 className="w-4 h-4" /> Pré-selecionados
+                     <CheckCircle2 className="w-4 h-4" /> Desbloqueados
                    </div>
-                   <span className="font-bold text-emerald-600 dark:text-emerald-400">{metricas.candidatosPreSelecionados}</span>
+                   <span className="font-bold text-emerald-600 dark:text-emerald-400">{metricas.totalDesbloqueados}</span>
                 </div>
               </div>
             </motion.div>

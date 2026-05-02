@@ -5,7 +5,6 @@ import { AuthProvider } from "@/contextos/AuthContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ApreAssistant } from "@/components/ApreAssistant";
-import { NotificacaoVagas } from "@/components/NotificacaoVagas";
 import "./globals.css";
 
 const inter = Inter({
@@ -44,7 +43,6 @@ export default function RootLayout({
             </main>
             <Footer />
             <ApreAssistant />
-            <NotificacaoVagas />
           </AuthProvider>
         </ThemeProvider>
       </body>

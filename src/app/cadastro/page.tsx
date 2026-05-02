@@ -7,6 +7,7 @@ import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { ArrowLeft } from "lucide-react"
 import { motion } from "framer-motion"
+import { obterLocalizacaoExata } from "@/servicos/localizacao"
 
 export default function Cadastro() {
   const router = useRouter()
@@ -26,10 +27,9 @@ export default function Cadastro() {
   const getApproximateLocation = async () => {
     setLoadingLocation(true)
     try {
-      const res = await fetch("https://ipapi.co/json/")
-      const data = await res.json()
-      if(data.city && data.region) {
-         setCityField(`${data.city}, ${data.region_code}`)
+      const loc = await obterLocalizacaoExata()
+      if (loc && loc.cidade && loc.estado) {
+         setCityField(`${loc.cidade}, ${loc.estado}`)
       }
     } catch(e) {
       console.error(e)
@@ -71,7 +71,7 @@ export default function Cadastro() {
       <div className="absolute top-8 left-4 md:left-8">
         <Link href="/" className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors">
           <ArrowLeft className="w-5 h-5" />
-          <span>Voltar</span>
+          <span>Voltar ao Início</span>
         </Link>
       </div>
 

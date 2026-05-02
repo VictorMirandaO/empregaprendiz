@@ -39,8 +39,7 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   rowItem: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
-  nivelBar: { flexDirection: "row", gap: 2 },
-  nivelDot: { width: 6, height: 6, borderRadius: 3, marginLeft: 2 },
+
   headerTopo: { padding: 24, paddingVertical: 36, alignItems: "center", textAlign: "center", flexDirection: "column" as const },
   contactRow: { flexDirection: "row", gap: 12, justifyContent: "center", flexWrap: "wrap" },
   contactLine: { flexDirection: "row", gap: 12, flexWrap: "wrap", marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1 },
@@ -75,18 +74,7 @@ const DynamicLinkIcon = ({ url, color }: { url: string, color: string }) => {
 };
 
 // Auxiliares - Competências
-function NivelIndicador({ nivel, colorLight, colorDark }: { nivel: string, colorLight: string, colorDark: string }) {
-  const niveis = ["Básico", "Intermediário", "Avançado", "Nativo"];
-  const idx = niveis.indexOf(nivel);
-  const filled = idx === -1 ? 1 : idx + 1;
-  return (
-    <View style={s.nivelBar}>
-      {[1, 2, 3, 4].map((n) => (
-        <View key={n} style={[s.nivelDot, { backgroundColor: n <= filled ? colorDark : colorLight }]} />
-      ))}
-    </View>
-  );
-}
+
 
 export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
   const nome = dados.nomeCompleto || "Seu Nome";
@@ -162,7 +150,7 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
              {dados.competencias.map((comp, i) => (
                 <View key={i} style={s.rowItem}>
                    <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text }}>{comp.nome}</Text>
-                   <NivelIndicador nivel={comp.nivel} colorLight={inSidebar ? "rgba(255,255,255,0.2)" : cores.accent} colorDark={inSidebar ? "rgba(255,255,255,0.9)" : cores.primary} />
+
                 </View>
              ))}
          </View>
@@ -184,11 +172,8 @@ export function CurriculoPDF({ dados }: { dados: CurriculoData }) {
                  <View key={i} style={s.rowItem}>
                    <View style={{ flex: 1, paddingRight: 8 }}>
                      <Text style={{ fontSize: 8.5, color: inSidebar ? cores.sidebarText : cores.text }}>
-                       {idioma.nome}{idioma.dominios && idioma.dominios.length > 0 && idioma.nivel !== "Nativo" ? ` — (${idioma.dominios.join(', ')})` : ""}
+                       {idioma.nome}{idioma.dominios && idioma.dominios.length > 0 ? ` — (${idioma.dominios.join(', ')})` : ""}
                      </Text>
-                   </View>
-                   <View style={{ flexShrink: 0 }}>
-                     <NivelIndicador nivel={idioma.nivel} colorLight={inSidebar ? "rgba(255,255,255,0.2)" : cores.accent} colorDark={inSidebar ? "rgba(255,255,255,0.9)" : cores.primary} />
                    </View>
                 </View>
              ))}

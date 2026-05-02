@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 
-import { registrarLogIa } from "@/servicos/vagas";
+import { registrarLogIa } from "@/servicos/ia";
 
 const systemPromptJovem = `Você é Apre, assistente virtual do Emprega Aprendiz.
 Responda SEMPRE em português brasileiro, com linguagem simples e acolhedora.
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     const reply = response.text || "Sem resposta.";
     
     // Perform log recording without blocking the response to the user
-    registrarLogIa(message, reply).catch(err => {
+    registrarLogIa(message, reply).catch((err: any) => {
         console.error("Falha silenciosa ao registrar log da IA:", err);
     });
 

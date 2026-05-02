@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
-import { LayoutDashboard, Briefcase, Users, Settings, LogOut, Loader2, Building2, Menu, ChevronLeft, ChevronRight, X } from "lucide-react"
+import { LayoutDashboard, Briefcase, Users, Settings, LogOut, Loader2, Building2, Menu, ChevronLeft, ChevronRight, X, Search, Heart, Unlock } from "lucide-react"
 import { buscarEmpresaPorId, Empresa } from "@/servicos/empresas"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -95,8 +95,9 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
 
   const menu = [
     { href: "/menu-empresa", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/menu-empresa/vagas", label: "Minhas Vagas", icon: Briefcase },
-    { href: "/menu-empresa/candidatos", label: "Candidatos", icon: Users },
+    { href: "/menu-empresa/talentos", label: "Buscar Talentos", icon: Search },
+    { href: "/menu-empresa/favoritos", label: "Favoritos", icon: Heart },
+    { href: "/menu-empresa/desbloqueados", label: "Desbloqueados", icon: Unlock },
     { href: "/perfil-empresa", label: "Perfil Empresa", icon: Settings },
   ]
 

@@ -25,23 +25,23 @@ export default function NossaEquipe() {
     { 
       nome: "Glenda Costantino", 
       role: "Membro da Equipe", 
-      quote: "Sed do eiusmod tempor incididunt labore.",
+      quote: "[Frase a definir pela equipe]",
       icon: PenTool,
-      color: "from-orange-500 to-red-600"
+      color: "from-orange-500 to-red-600",
     },
     { 
       nome: "Luiza Moreira", 
       role: "Membro da Equipe", 
-      quote: "Ut enim ad minim veniam, quis ullam.",
+      quote: "[Frase a definir pela equipe]",
       icon: SearchCheck,
-      color: "from-purple-500 to-pink-600"
+      color: "from-purple-500 to-pink-600",
     },
     { 
       nome: "Danyely Rayane", 
       role: "Membro da Equipe", 
-      quote: "Quis nostrud exercitation ullamco laboris.",
+      quote: "[Frase a definir pela equipe]",
       icon: Megaphone,
-      color: "from-[var(--color-primary)] to-[var(--color-accent)]"
+      color: "from-[var(--color-primary)] to-[var(--color-accent)]",
     }
   ]
 
@@ -50,7 +50,8 @@ export default function NossaEquipe() {
     role: "Orientação e Coordenação", 
     quote: "Educação profissional como porta de entrada para um futuro brilhante.",
     icon: Cpu,
-    color: "from-slate-500 to-slate-700" 
+    color: "from-slate-500 to-slate-700",
+    image: "/equipe/ant_fernandes.jpg" 
   }
 
   const apoio = { 
@@ -78,7 +79,7 @@ export default function NossaEquipe() {
           <div className={`w-32 h-32 rounded-3xl bg-gradient-to-tr ${membro.color} p-1 mb-6 rotate-3 group-hover:rotate-6 transition-transform shadow-lg`}>
             <div className="w-full h-full rounded-[1.4rem] bg-[var(--background)] flex items-center justify-center relative overflow-hidden">
                {membro.image ? (
-                 <img src={membro.image} alt={membro.nome} className="w-full h-full object-cover" />
+                 <img src={membro.image === "/equipe/placeholder.jpg" ? `https://i.pravatar.cc/150?u=${membro.nome}` : membro.image} alt={membro.nome} className="w-full h-full object-cover" />
                ) : (
                  <>
                    <div className={`absolute inset-0 bg-gradient-to-br ${membro.color} opacity-10`}></div>

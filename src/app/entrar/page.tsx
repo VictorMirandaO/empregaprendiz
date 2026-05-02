@@ -47,17 +47,10 @@ export default function Entrar() {
   return (
     <div className="min-h-screen flex flex-col pt-24 px-4 bg-[var(--background)]">
       <div className="absolute top-8 left-4 md:left-8">
-        {view === "select" ? (
-          <Link href="/" className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors">
-            <ArrowLeft className="w-5 h-5" />
-            <span>Voltar ao início</span>
-          </Link>
-        ) : (
-          <button onClick={() => setView("select")} className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors appearance-none bg-transparent border-none cursor-pointer">
-            <ArrowLeft className="w-5 h-5" />
-            <span>Voltar</span>
-          </button>
-        )}
+        <Link href="/" className="flex items-center gap-2 text-[var(--color-neutral-base)] hover:text-[var(--foreground)] transition-colors">
+          <ArrowLeft className="w-5 h-5" />
+          <span>Voltar ao Início</span>
+        </Link>
       </div>
 
       <AnimatePresence mode="wait">

@@ -49,6 +49,14 @@ body {
   .glass-panel {
     @apply backdrop-blur-xl bg-white/70 dark:bg-[#0F172A]/70 border border-slate-200/50 dark:border-slate-800/50 shadow-sm;
   }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
 }
 
 /* Accessibility overrides */

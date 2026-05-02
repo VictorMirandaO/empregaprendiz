@@ -7,14 +7,7 @@ import { Button } from "@/components/ui/Button"
 import { KeyRound, Lock, ArrowRight, Loader2 } from "lucide-react"
 import { motion } from "framer-motion"
 import { buscarEmpresaPorId, atualizarEmpresa, Empresa } from "@/servicos/empresas"
-
-// Função simples para simular hash client-side pra ativação (apenas exemplo educativo, ideal é no backend)
-async function hashSenha(senha: string) {
-  const msgBuffer = new TextEncoder().encode(senha);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
+import { hashSenha, gerarCodigoAtivacao, enviarEmailAtivacao } from "@/servicos/email"
 
 export default function AtivarEmpresa() {
   const router = useRouter()
@@ -98,8 +91,27 @@ export default function AtivarEmpresa() {
     }
   }
 
-  const handleReenviar = () => {
-    alert("Função de reenvio simulada. (Integrar com API de E-mail)")
+  const handleReenviar = async () => {
+    if (!empresa || !user) return;
+    
+    try {
+      const novoCodigo = gerarCodigoAtivacao();
+      const novoHash = await hashSenha(novoCodigo);
+      
+      await atualizarEmpresa(user.uid, {
+        senhaAcessoHash: novoHash
+      });
+      
+      const emailEnviado = await enviarEmailAtivacao(empresa.emailCorporativo, novoCodigo, empresa.razaoSocial);
+      
+      if (emailEnviado) {
+        alert("Novo código de ativação enviado para " + empresa.emailCorporativo);
+      } else {
+        alert("Erro ao solicitar o envio do e-mail. Verifique sua conexão ou contate o suporte.");
+      }
+    } catch (e) {
+      alert("Ocorreu um erro ao tentar reenviar o código.");
+    }
   }
 
   if (loadingInitial) {

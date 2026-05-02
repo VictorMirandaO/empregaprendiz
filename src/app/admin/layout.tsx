@@ -29,9 +29,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const menu = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/admin/vagas", label: "Gestão de Vagas", icon: Briefcase },
-    { href: "/admin/vagas/nova", label: "Nova Vaga", icon: PlusCircle },
-    { href: "/admin/usuarios", label: "Usuários", icon: Users },
+    { href: "/admin/talentos", label: "Gestão de Talentos", icon: Users },
+    { href: "/admin/usuarios", label: "Usuários", icon: Settings },
   ]
 
   return (

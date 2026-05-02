@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { User, MapPin, FileText, GraduationCap, Award, Briefcase, Settings, Heart, Globe, Link2, Eye, EyeOff, Plus, X, Save, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
+import { User, MapPin, FileText, GraduationCap, Award, Briefcase, Settings, Heart, Globe, Link2, Eye, EyeOff, Plus, X, Save, CheckCircle2, AlertCircle, Loader2, BookOpen, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { SecaoEditavel } from "./SecaoEditavel"
 import { CurriculoData, CURRICULO_VAZIO, detectarTipoLink, salvarCurriculo, criarAutoSave, calcularProgresso } from "@/servicos/curriculo"
 import { CurriculoTemplateSelector } from "./CurriculoTemplateSelector"
 import { motion } from "framer-motion"
+import { obterLocalizacaoExata } from "@/servicos/localizacao"
 
 interface CurriculoEditorProps {
   dados: CurriculoData
@@ -20,6 +21,7 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
   const [saveStatus, setSaveStatus] = React.useState<SaveStatus>("idle")
   const [errorMsg, setErrorMsg] = React.useState("")
   const [habInput, setHabInput] = React.useState("")
+  const [loadingLocation, setLoadingLocation] = React.useState(false)
 
   // Auto-save
   const autoSaveRef = React.useRef<ReturnType<typeof criarAutoSave> | null>(null)
@@ -40,6 +42,21 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
     )
     return () => autoSaveRef.current?.cancelar()
   }, [userId])
+
+  React.useEffect(() => {
+    if (!dados.cidade) {
+      handleAutoLocation()
+    }
+  }, [])
+
+  const handleAutoLocation = async () => {
+    setLoadingLocation(true)
+    const loc = await obterLocalizacaoExata()
+    if (loc && loc.cidade && loc.estado) {
+      update({ cidade: `${loc.cidade}, ${loc.estado}` })
+    }
+    setLoadingLocation(false)
+  }
 
   const update = (partial: Partial<CurriculoData>) => {
     const updated = { ...dados, ...partial }
@@ -144,7 +161,17 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
               className="w-full h-10 px-3 rounded-lg border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all text-sm" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-1 block">Cidade / Região</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block">Cidade / Região</label>
+              <button 
+                type="button" 
+                onClick={handleAutoLocation} 
+                disabled={loadingLocation}
+                className="text-[10px] text-[var(--color-primary)] font-bold flex items-center gap-1 hover:underline disabled:opacity-50"
+              >
+                <MapPin className="w-3 h-3" /> {loadingLocation ? "Buscando..." : "Detectar Local"}
+              </button>
+            </div>
             <input type="text" value={dados.cidade} onChange={e => update({ cidade: e.target.value })}
               placeholder="São Paulo, SP"
               className="w-full h-10 px-3 rounded-lg border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all text-sm" />
@@ -261,6 +288,26 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         dica="Cursos online, presenciais, workshops. Tudo conta!"
       />
 
+      <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mt-4 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div className="w-12 h-12 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center flex-shrink-0 text-blue-600 dark:text-blue-400">
+          <BookOpen className="w-6 h-6" />
+        </div>
+        <div className="flex-1">
+          <h4 className="text-sm font-bold text-[var(--foreground)] mb-1">Ainda não tem experiência?</h4>
+          <p className="text-xs text-[var(--color-neutral-base)]">
+            Complete seu perfil com um curso. Jovem Aprendiz com qualificação tem mais chances.
+          </p>
+        </div>
+        <a 
+          href="/cursos" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="whitespace-nowrap px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm flex items-center gap-2"
+        >
+          Ver cursos gratuitos <ArrowRight className="w-3 h-3" />
+        </a>
+      </div>
+
       <hr className="border-[var(--border-color)]" />
 
       {/* 6. EXPERIÊNCIA / VIVÊNCIA */}
@@ -287,8 +334,7 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         titulo="Competências"
         icone={<Settings className="w-4 h-4 text-cyan-500" />}
         campos={[
-          { key: "nome", label: "Competência", placeholder: "Excel, Comunicação, Organização..." },
-          { key: "nivel", label: "Nível", placeholder: "Básico", type: "select", options: ["Básico", "Intermediário", "Avançado"] },
+          { key: "nome", label: "Competência / Ferramenta", placeholder: "Ex: Pacote Office, Design, Comunicação" },
         ]}
         items={dados.competencias}
         onChange={items => update({ competencias: items as any })}
@@ -361,15 +407,14 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         titulo="Idiomas"
         icone={<Globe className="w-4 h-4 text-teal-500" />}
         campos={[
-          { key: "nome", label: "Idioma", placeholder: "Inglês, Espanhol..." },
-          { key: "nivel", label: "Nível", placeholder: "Básico", type: "select", options: ["Básico", "Intermediário", "Avançado", "Nativo"] },
+          { key: "nome", label: "Idioma", placeholder: "Ex: Inglês, Espanhol" },
         ]}
         items={dados.idiomas}
         onChange={items => update({ idiomas: items as any })}
         maxItems={5}
         itemLabel="idioma"
         renderCustomExtra={(item, index, updateItem) => {
-          if (item.nivel === "Nativo") return null;
+
           const DOMINIOS = ["Leitura", "Escrita", "Conversação", "Compreensão auditiva", "Fala"];
           const current = (item.dominios || []) as string[];
           return (
