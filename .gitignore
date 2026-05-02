@@ -10,7 +10,7 @@
 /coverage
 
 # next.js
-/.next/
+# /.next/ - removido para deploy na Hostinger (servidor não faz build)
 /out/
 
 # production
