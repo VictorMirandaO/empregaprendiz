@@ -4,8 +4,8 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next()
   const userAgent = request.headers.get('user-agent') || ''
 
-  // Lista ampliada de robôs de redes sociais e scrapers
-  const isBot = /facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot/i.test(userAgent)
+  // Lista de robôs (incluindo as recomendações oficiais da Hostinger)
+  const isBot = /facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|meta-externalagent|meta-externalfetcher/i.test(userAgent)
 
   if (!isBot) {
     // Para usuários humanos, forçamos o "no-cache" total para evitar o problema da Hostinger
