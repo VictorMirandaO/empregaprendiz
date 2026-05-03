@@ -40,6 +40,9 @@ export default function TalentoDetalhesPage() {
           // Verifica se já desbloqueou
           const unlockInfo = await verificarDesbloqueio(user.uid, id as string)
           setDesbloqueado(unlockInfo)
+        } else {
+          // Reset de segurança: Garante que visitantes ou jovens não vejam dados de uma sessão anterior
+          setDesbloqueado(false)
         }
       } catch (e) {
         console.error(e)
