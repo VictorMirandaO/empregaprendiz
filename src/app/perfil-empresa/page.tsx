@@ -11,6 +11,7 @@ import { db, storage } from "@/servicos/firebase"
 import imageCompression from 'browser-image-compression'
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { buscarEmpresaPorId, atualizarEmpresa, Empresa } from "@/servicos/empresas"
+import { buscarInteracoesEmpresa } from "@/servicos/interacoes"
 
 // Extrai Magic Bytes para validação real do arquivo no frontend (antes de enviar ao storage)
 async function validateImageMagicBytes(file: File): Promise<boolean> {
@@ -143,10 +144,15 @@ export default function PerfilEmpresa() {
         setTelefone(emp.telefone || "")
         setDescricao(emp.descricao || "")
 
-        // TODO: Métrica simplificada. No futuro buscar das interacoes se necessário.
+        // Busca métricas reais das interações
+        const [favs, desbs] = await Promise.all([
+          buscarInteracoesEmpresa(user.uid, "favorito"),
+          buscarInteracoesEmpresa(user.uid, "desbloqueio")
+        ])
+
         setMetricas({
-          totalFavoritos: 0,
-          totalDesbloqueados: 0
+          totalFavoritos: favs.length,
+          totalDesbloqueados: desbs.length
         })
 
       } catch (err) {

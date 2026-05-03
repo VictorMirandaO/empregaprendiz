@@ -62,15 +62,15 @@ export default function DashboardJovemPage() {
     ]
 
     return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mb-8">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-[var(--surface)] border border-[var(--border-color)] rounded-3xl p-6 flex items-center gap-4 hover:shadow-md transition-shadow">
-            <div className={`w-14 h-14 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center shrink-0`}>
-              <stat.icon className="w-7 h-7" />
+          <div key={i} className={`bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl md:rounded-3xl p-4 md:p-6 flex items-center gap-3 md:gap-4 hover:shadow-md transition-shadow ${i === 2 ? 'col-span-2 md:col-span-1 justify-center' : ''}`}>
+            <div className={`w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center shrink-0`}>
+              <stat.icon className="w-5 h-5 md:w-7 md:h-7" />
             </div>
             <div>
-              <p className="text-[var(--color-neutral-base)] text-sm font-medium">{stat.label}</p>
-              <h3 className="text-3xl font-black text-[var(--foreground)]">{stat.valor}</h3>
+              <p className="text-[var(--color-neutral-base)] text-[10px] md:text-sm font-medium">{stat.label}</p>
+              <h3 className="text-xl md:text-3xl font-black text-[var(--foreground)]">{stat.valor}</h3>
             </div>
           </div>
         ))}
@@ -79,25 +79,27 @@ export default function DashboardJovemPage() {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4 max-w-5xl mx-auto">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div className="min-h-screen pt-28 md:pt-32 pb-12 px-4 max-w-5xl mx-auto">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
         <div>
           <h1 className="text-3xl md:text-4xl font-display font-bold text-[var(--foreground)]">
             Olá, <span className="text-[var(--color-primary)]">{user?.displayName?.split(" ")[0] || "Jovem"}</span>!
           </h1>
-          <p className="text-[var(--color-neutral-base)] mt-1">Acompanhe o desempenho da sua vitrine profissional.</p>
+          <p className="text-[var(--color-neutral-base)] mt-1 text-sm md:text-base">Acompanhe o desempenho da sua vitrine profissional.</p>
         </div>
-        <div className="flex gap-3">
-          <Link href={`/vitrine/${user?.uid}`}>
-            <Button variant="outline" className="gap-2">
+        <div className="flex gap-2 w-full md:w-auto">
+          <Link href={`/vitrine/${user?.uid}`} className="flex-1 md:flex-none">
+            <Button variant="outline" className="w-full gap-2 rounded-xl h-11 md:h-12 font-bold border-[var(--border-color)]">
               <Eye className="w-4 h-4" />
-              Ver minha Vitrine
+              <span className="hidden xs:inline">Ver minha Vitrine</span>
+              <span className="xs:hidden">Ver Vitrine</span>
             </Button>
           </Link>
-          <Link href="/perfil">
-            <Button className="gap-2">
+          <Link href="/perfil" className="flex-1 md:flex-none">
+            <Button className="w-full gap-2 rounded-xl h-11 md:h-12 font-bold bg-[var(--color-primary)] text-white shadow-md">
               <Edit3 className="w-4 h-4" />
-              Editar Currículo
+              <span className="hidden xs:inline">Editar Currículo</span>
+              <span className="xs:hidden">Editar</span>
             </Button>
           </Link>
         </div>

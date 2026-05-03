@@ -25,15 +25,7 @@ export default function TalentoDetalhesPage() {
   React.useEffect(() => {
     if (loadingAuth) return;
 
-    if (userType === "jovem") {
-      sessionStorage.setItem("mostrarErroRestrito", "true")
-      router.push("/vitrine")
-      return
-    }
-    if (!user) {
-      router.push("/entrar/empresa?mensagem=Acesso%20restrito%20para%20empresas")
-      return
-    }
+    // Removido o redirect para 'jovem' para que eles vejam a mensagem de acesso restrito unificada
 
     const carregarDados = async () => {
       setLoadingDados(true)
@@ -240,6 +232,39 @@ export default function TalentoDetalhesPage() {
                     )}
                   </Button>
                 </div>
+              </div>
+            ) : !user ? (
+              <div className="text-center py-6">
+                <div className="w-20 h-20 bg-white dark:bg-slate-800 rounded-[2rem] flex items-center justify-center mx-auto mb-6 shadow-xl shadow-orange-500/10 border border-orange-100 dark:border-orange-900/30">
+                  <Lock className="w-10 h-10 text-orange-500" />
+                </div>
+                <h4 className="font-display font-black text-xl text-[var(--foreground)] mb-3">Informações Privadas</h4>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                  Para proteger a privacidade dos nossos jovens, o contato e o currículo completo são visíveis apenas para <strong>Empresas Parceiras</strong>.
+                </p>
+                <div className="space-y-3">
+                  <Link href="/entrar/empresa" className="block w-full">
+                    <Button className="w-full h-14 text-base shadow-xl shadow-orange-500/20 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white border-none rounded-2xl font-bold">
+                      Entrar como Empresa
+                    </Button>
+                  </Link>
+                  <p className="text-[10px] text-slate-400 font-medium">Ainda não é parceiro? <Link href="/cadastro" className="text-[var(--color-primary)] hover:underline">Cadastre sua empresa</Link></p>
+                </div>
+              </div>
+            ) : userType !== "empresa" ? (
+              <div className="text-center py-6">
+                <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-[2rem] flex items-center justify-center mx-auto mb-6">
+                  <User className="w-10 h-10 text-slate-400" />
+                </div>
+                <h4 className="font-display font-black text-xl text-[var(--foreground)] mb-3">Visão do Candidato</h4>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                  Como você está logado como <strong>Jovem</strong>, você não pode ver os dados de contato de outros candidatos.
+                </p>
+                <Link href="/perfil" className="block w-full">
+                  <Button variant="outline" className="w-full h-14 rounded-2xl border-slate-200 dark:border-slate-700">
+                    Voltar para Meu Perfil
+                  </Button>
+                </Link>
               </div>
             ) : (
               <div className="text-center py-4">

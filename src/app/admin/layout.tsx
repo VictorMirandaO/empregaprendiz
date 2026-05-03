@@ -11,19 +11,51 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter()
   const { user, logOut, loading } = useAuth()
 
-  // For this MVP presentation context, we simply require any logged user
-  // In production: check if user has custom claims `admin: true`
+  const [isAdmin, setIsAdmin] = React.useState(false)
+  const [checkingAdmin, setCheckingAdmin] = React.useState(true)
+
   React.useEffect(() => {
-    if (!loading && !user) {
-      router.push("/entrar")
+    const checkAdmin = async () => {
+      if (loading) return
+      
+      if (!user) {
+        router.push("/entrar")
+        return
+      }
+
+      try {
+        const idTokenResult = await user.getIdTokenResult()
+        // Verifica se tem a claim de admin OU se é um email autorizado específico
+        // Para fins de desenvolvimento/apresentação, você pode adicionar seu email aqui
+        const emailsAdmin = ["vmiranda.contato@gmail.com"] // Exemplo de lista branca
+        
+        if (idTokenResult.claims.admin || emailsAdmin.includes(user.email || "")) {
+          setIsAdmin(true)
+        } else {
+          console.warn("Acesso negado: Usuário não é administrador")
+          router.push("/")
+        }
+      } catch (e) {
+        console.error("Erro ao verificar admin:", e)
+        router.push("/")
+      } finally {
+        setCheckingAdmin(false)
+      }
     }
+
+    checkAdmin()
   }, [user, loading, router])
 
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Verificando acesso...</div>
+  if (loading || checkingAdmin) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white gap-4">
+        <div className="w-12 h-12 border-4 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
+        <p className="font-display font-bold text-lg animate-pulse">Autenticando Acesso Admin...</p>
+      </div>
+    )
   }
 
-  if (!user) {
+  if (!user || !isAdmin) {
     return null
   }
 

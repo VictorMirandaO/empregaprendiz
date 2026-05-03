@@ -191,18 +191,7 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
           </div>
         </label>
 
-        {/* Toggle Foto na Vitrine */}
-        <label className="flex items-center gap-3 p-3 rounded-xl border border-[var(--border-color)] cursor-pointer hover:border-[var(--color-primary)]/30 transition-colors">
-          {dados.mostrarFotoNaVitrine ? <Eye className="w-4 h-4 text-blue-500" /> : <EyeOff className="w-4 h-4 text-[var(--color-neutral-base)]" />}
-          <div className="flex-1">
-            <span className="text-sm font-medium text-[var(--foreground)]">Exibir minha foto na Vitrine</span>
-            <p className="text-[10px] text-[var(--color-neutral-base)]">Se desativado, um avatar genérico será exibido no seu card para as empresas.</p>
-          </div>
-          <div className={`w-10 h-6 rounded-full transition-colors relative ${dados.mostrarFotoNaVitrine ? "bg-blue-500" : "bg-slate-300 dark:bg-slate-700"}`}
-            onClick={() => update({ mostrarFotoNaVitrine: !dados.mostrarFotoNaVitrine })}>
-            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${dados.mostrarFotoNaVitrine ? "left-5" : "left-1"}`} />
-          </div>
-        </label>
+
       </section>
 
       <hr className="border-[var(--border-color)]" />

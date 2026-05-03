@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTheme } from "next-themes"
+import Image from "next/image"
 
 export function NavbarLogo({ className = "h-8 w-auto" }) {
   const { theme, systemTheme } = useTheme()
@@ -46,8 +47,15 @@ export function NavbarLogo({ className = "h-8 w-auto" }) {
 }
 
 export function FooterLogo({ className = "h-12 w-auto" }) {
-  // A logo do footer original provavelmente é branca.
-  // Usamos 'brightness-0 dark:brightness-100 dark:invert-0' ou semelhante para garantir
-  // que ela fique preta no modo claro (onde o fundo é branco) e reverta pro original no modo escuro.
-  return <img src="/logos/log_mc-footer.png" alt="Emprega Aprendiz - Footer" className={`object-contain transition-all ${className} brightness-0 dark:brightness-100 dark:invert-0`} />
+  return (
+    <div className={`relative ${className.includes('w-') ? className : 'w-12 h-12'}`}>
+      <Image 
+        src="/logos/log_mc-footer.png" 
+        alt="Emprega Aprendiz - Footer" 
+        fill
+        sizes="48px"
+        className={`object-contain transition-all brightness-0 dark:brightness-100 dark:invert-0 ${className}`} 
+      />
+    </div>
+  )
 }

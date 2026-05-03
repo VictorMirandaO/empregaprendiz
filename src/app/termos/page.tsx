@@ -4,7 +4,7 @@ import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ShieldCheck, FileText, Bot, Scale, ChevronRight } from "lucide-react"
 
-import { Navbar } from "@/components/layout/Navbar"
+
 
 const TABS = [
   { id: "resumo", icon: ShieldCheck, title: "Resumo Facilitado", subtitle: "A versão sem juridiquês das nossas regras." },
@@ -17,10 +17,7 @@ export default function TermosPage() {
   const [activeTab, setActiveTab] = React.useState("resumo")
 
   return (
-    <div className="flex flex-col min-h-screen bg-[var(--background)]">
-      <Navbar />
-
-      <main className="flex-1 pt-32 pb-24 px-4 relative">
+    <main className="flex-1 pt-24 md:pt-32 pb-24 px-4 relative">
         {/* Background Gradients */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[var(--color-primary)]/10 to-transparent blur-[100px] -z-10 pointer-events-none" />
 
@@ -43,7 +40,7 @@ export default function TermosPage() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="w-full lg:w-1/3 shrink-0 flex flex-col gap-3 lg:sticky lg:top-32"
+              className="w-full lg:w-1/3 shrink-0 flex flex-row lg:flex-col gap-3 lg:sticky lg:top-32 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 hide-scrollbar"
             >
               {TABS.map((tab) => {
                 const Icon = tab.icon
@@ -52,23 +49,23 @@ export default function TermosPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center text-left gap-4 p-4 rounded-2xl border transition-all duration-300 w-full group ${
+                    className={`flex items-center text-left gap-4 p-4 rounded-2xl border transition-all duration-300 min-w-[240px] lg:min-w-0 lg:w-full group ${
                       isActive 
                         ? 'border-[var(--color-primary)]/50 bg-[var(--color-primary)]/10 shadow-[0_4px_12px_rgba(200,100,255,0.05)]' 
                         : 'border-transparent bg-transparent hover:bg-black/5 dark:hover:bg-white/5'
                     }`}
                   >
-                    <div className={`w-12 h-12 shrink-0 rounded-xl flex items-center justify-center transition-colors ${
+                    <div className={`w-10 h-10 lg:w-12 lg:h-12 shrink-0 rounded-xl flex items-center justify-center transition-colors ${
                       isActive ? 'bg-[var(--color-primary)] text-white' : 'bg-black/5 dark:bg-white/10 text-[var(--color-neutral-base)] group-hover:text-[var(--foreground)]'
                     }`}>
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex-1">
-                      <h3 className={`font-bold text-[15px] mb-0.5 transition-colors ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--foreground)]'}`}>{tab.title}</h3>
-                      <p className="text-xs text-[var(--color-neutral-base)] leading-relaxed hidden sm:block md:hidden lg:block">{tab.subtitle}</p>
+                      <h3 className={`font-bold text-sm lg:text-[15px] mb-0.5 transition-colors ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--foreground)]'}`}>{tab.title}</h3>
+                      <p className="text-[10px] lg:text-xs text-[var(--color-neutral-base)] leading-relaxed hidden sm:block md:hidden lg:block">{tab.subtitle}</p>
                     </div>
                     {isActive && (
-                      <ChevronRight className="w-5 h-5 text-[var(--color-primary)] opacity-50 shrink-0" />
+                      <ChevronRight className="w-5 h-5 text-[var(--color-primary)] opacity-50 shrink-0 hidden lg:block" />
                     )}
                   </button>
                 )
@@ -265,6 +262,5 @@ export default function TermosPage() {
           </div>
         </div>
       </main>
-    </div>
   )
 }

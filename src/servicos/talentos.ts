@@ -115,7 +115,7 @@ export async function buscarTalentosVitrine(
         habilidades: data.habilidades || [],
         resumo: data.resumo || "",
         // Respeita a preferência do jovem de exibir ou não a foto
-        fotoPerfil: data.mostrarFotoNaVitrine !== false ? (data as any).fotoPerfil : undefined,
+        fotoPerfil: data.mostrarFotoNaVitrine ? ((data as any).fotoPerfil || (data as any).fotoUrl || (data as any).foto) : undefined,
       });
     });
 

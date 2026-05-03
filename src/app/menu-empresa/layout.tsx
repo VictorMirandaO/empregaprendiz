@@ -26,6 +26,16 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
     if (prefs === "true") setIsCollapsed(true)
   }, [])
 
+  // Bloqueia o scroll do fundo quando o drawer está aberto
+  React.useEffect(() => {
+    if (isDrawerOpen) {
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = "unset"
+    }
+    return () => { document.body.style.overflow = "unset" }
+  }, [isDrawerOpen])
+
   const toggleCollapse = () => {
     setIsCollapsed(prev => {
       const novoval = !prev
@@ -187,7 +197,7 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
   return (
     <div className="flex flex-col lg:flex-row min-h-screen bg-[var(--background)]">
       
-      {/* Sidebar Desktop (Medium e Large) */}
+      {/* Sidebar Desktop */}
       <aside 
         className={`hidden lg:flex flex-col bg-slate-900 border-r border-slate-800 text-slate-300 h-screen sticky top-0 transition-all duration-300 z-30 ${
           isCollapsed ? 'w-20' : 'w-64'
@@ -196,74 +206,12 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
         <SidebarContent />
       </aside>
 
-      <div className="hidden md:flex lg:hidden bg-[var(--surface)] border-b border-[var(--border-color)] h-16 items-center px-4 sticky top-0 z-20 justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center text-white">
-            {empresa.logoUrl ? (
-               <img src={empresa.logoUrl} alt="Logo" className="w-full h-full rounded-lg object-cover" />
-            ) : (
-               <Building2 className="w-4 h-4"/>
-            )}
-          </div>
-          <span className="font-bold text-[var(--foreground)] truncate max-w-[200px]">{empresa.razaoSocial}</span>
-        </div>
-        <button onClick={() => setIsDrawerOpen(true)} className="p-2 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-black/10 transition-colors">
-          <Menu className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Drawer Overlay (Tablet) */}
-      <AnimatePresence>
-        {isDrawerOpen && (
-          <>
-            <motion.div 
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setIsDrawerOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
-            />
-            <motion.aside
-              initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
-              transition={{ type: "tween", duration: 0.3 }}
-              className="fixed top-0 left-0 bottom-0 w-64 bg-slate-900 border-r border-slate-800 text-slate-300 z-50 flex flex-col"
-            >
-              <button 
-                onClick={() => setIsDrawerOpen(false)}
-                className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white"
-              >
-                <X className="w-6 h-6" />
-              </button>
-              <SidebarContent isDrawer={true} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
       {/* Main Content Area */}
-      <main className="flex-1 overflow-x-hidden min-h-screen w-full pt-[80px] md:pt-8 lg:pt-[80px] px-4 md:px-8 bg-slate-50 dark:bg-transparent pb-24 md:pb-8">
+      <main className="flex-1 overflow-x-hidden min-h-screen w-full pt-[100px] lg:pt-[100px] px-4 md:px-8 bg-slate-50 dark:bg-transparent pb-8">
         <div className="max-w-6xl mx-auto">
           {children}
         </div>
       </main>
-
-      {/* Bottom Nav Mobile (<768px) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-[var(--border-color)] bg-[var(--surface)]/90 backdrop-blur-md z-50 flex justify-around items-center h-16 px-2">
-        {menu.map((item) => {
-          const isActive = pathname === item.href
-          const Icon = item.icon
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
-                isActive ? "text-[var(--color-accent)]" : "text-[var(--color-neutral-base)]"
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-bold">{item.label}</span>
-            </Link>
-          )
-        })}
-      </nav>
     </div>
   )
 }

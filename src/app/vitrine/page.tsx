@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { Search, MapPin, ArrowRight, User, Sparkles, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
@@ -28,31 +28,21 @@ function getAvatarGradient(nome: string) {
 export default function VitrinePage() {
   const [talentos, setTalentos] = React.useState<TalentoBusca[]>([])
   const [loading, setLoading] = React.useState(true)
+  const [expandedId, setExpandedId] = React.useState<string | null>(null)
+  
+  // Filtros
   const [filtroArea, setFiltroArea] = React.useState("")
   const [filtroCidade, setFiltroCidade] = React.useState("")
-  const [visiveis, setVisiveis] = React.useState(12)
-
-  const [showRestrictedModal, setShowRestrictedModal] = React.useState(false)
 
   React.useEffect(() => {
     carregarTalentos()
-    if (typeof window !== "undefined") {
-      if (sessionStorage.getItem("mostrarErroRestrito") === "true") {
-        setShowRestrictedModal(true)
-        sessionStorage.removeItem("mostrarErroRestrito")
-      }
-    }
   }, [])
 
-  const carregarTalentos = async () => {
+  const carregarTalentos = async (filtros?: { area?: string, cidade?: string }) => {
     setLoading(true)
     try {
-      const filtros: any = {}
-      if (filtroArea) filtros.area = filtroArea
-      if (filtroCidade) filtros.cidade = filtroCidade
-      const res = await buscarTalentosVitrine(filtros)
-      setTalentos(res)
-      setVisiveis(12)
+      const data = await buscarTalentosVitrine(filtros, 50)
+      setTalentos(data)
     } catch (e) {
       console.error(e)
     } finally {
@@ -60,195 +50,159 @@ export default function VitrinePage() {
     }
   }
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleFiltrar = (e: React.FormEvent) => {
     e.preventDefault()
-    carregarTalentos()
+    carregarTalentos({ area: filtroArea, cidade: filtroCidade })
   }
-
-  const talentosFiltrados = talentos.slice(0, visiveis)
-  const temMais = visiveis < talentos.length
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4 max-w-7xl mx-auto">
-      {/* Hero */}
-      <div className="text-center max-w-3xl mx-auto mb-12">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-bold text-sm mb-4">
-            <Sparkles className="w-3.5 h-3.5" /> Recrutamento Invertido
-          </span>
-          <h1 className="text-4xl md:text-5xl font-display font-bold mb-4 text-[var(--foreground)]">
-            Vitrine de <span className="text-[var(--color-primary)]">Talentos</span>
-          </h1>
-          <p className="text-lg text-[var(--color-neutral-base)]">
-            Explore os perfis dos jovens aprendizes. Encontre o talento certo para a sua empresa sem burocracia.
-          </p>
+      <header className="mb-12">
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-xs font-bold mb-4">
+              <Sparkles className="w-3 h-3" />
+              <span>Explorar Talentos</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-display font-black text-[var(--foreground)] tracking-tight">
+              Vitrine de <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Aprendizes</span>
+            </h1>
+            <p className="text-[var(--color-neutral-base)] mt-4 max-w-2xl text-lg">
+              Encontre jovens talentos prontos para transformar sua empresa. Use os filtros para refinar sua busca por área ou localização.
+            </p>
+          </div>
         </motion.div>
-      </div>
+      </header>
 
-      {/* Formulário de busca */}
-      <motion.form
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        onSubmit={handleSearch}
-        className="glass-panel p-4 rounded-2xl flex flex-col md:flex-row gap-3 mb-6"
-      >
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Área de interesse (ex: adm, ti, logística...)"
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/5 dark:bg-white/5 border border-transparent focus:border-[var(--color-primary)] outline-none text-[var(--foreground)]"
-            value={filtroArea}
-            onChange={(e) => setFiltroArea(e.target.value)}
-          />
+      {/* Busca e Filtros */}
+      <section className="mb-12">
+        <form onSubmit={handleFiltrar} className="glass-panel p-2 md:p-3 rounded-[2rem] flex flex-col md:flex-row items-center gap-2 shadow-xl border-white/20">
+          <div className="relative flex-1 w-full group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[var(--color-primary)] transition-colors" />
+            <input 
+              type="text" 
+              placeholder="Qual área você busca? (ex: Tecnologia)"
+              className="w-full bg-transparent border-none focus:ring-0 pl-12 h-14 text-[var(--foreground)] font-medium"
+              value={filtroArea}
+              onChange={(e) => setFiltroArea(e.target.value)}
+            />
+          </div>
+          <div className="w-px h-8 bg-slate-200 dark:bg-slate-800 hidden md:block mx-2" />
+          <div className="relative flex-1 w-full group">
+            <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[var(--color-accent)] transition-colors" />
+            <input 
+              type="text" 
+              placeholder="Em qual cidade?"
+              className="w-full bg-transparent border-none focus:ring-0 pl-12 h-14 text-[var(--foreground)] font-medium"
+              value={filtroCidade}
+              onChange={(e) => setFiltroCidade(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="w-full md:w-auto h-14 px-8 rounded-2xl shadow-lg shadow-[var(--color-primary)]/20">
+            Buscar Talentos
+          </Button>
+        </form>
+
+        <div className="flex flex-wrap gap-2 mt-6 justify-center md:justify-start">
+          {AREAS_SUGERIDAS.map(area => (
+            <button
+              key={area}
+              onClick={() => { setFiltroArea(area); carregarTalentos({ area, cidade: filtroCidade }); }}
+              className={`px-4 py-2 rounded-xl border transition-all text-xs font-bold ${
+                filtroArea === area 
+                  ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]" 
+                  : "bg-white dark:bg-slate-900 border-[var(--border-color)] text-[var(--color-neutral-base)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              }`}
+            >
+              {area}
+            </button>
+          ))}
         </div>
-        <div className="flex-1 relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Cidade (busca parcial)"
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/5 dark:bg-white/5 border border-transparent focus:border-[var(--color-primary)] outline-none text-[var(--foreground)]"
-            value={filtroCidade}
-            onChange={(e) => setFiltroCidade(e.target.value)}
-          />
-        </div>
-        <Button type="submit" className="py-3 px-8 text-base shrink-0">
-          Buscar
-        </Button>
-      </motion.form>
+      </section>
 
-      {/* Tags de sugestão rápida */}
-      <div className="flex flex-wrap gap-2 mb-10">
-        {AREAS_SUGERIDAS.map(area => (
-          <button
-            key={area}
-            onClick={() => { setFiltroArea(area); setTimeout(carregarTalentos, 0) }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
-              filtroArea === area
-                ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                : "border-[var(--border-color)] text-[var(--color-neutral-base)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-            }`}
-          >
-            {area}
-          </button>
-        ))}
-        {filtroArea && (
-          <button
-            onClick={() => { setFiltroArea(""); setFiltroCidade(""); setTimeout(carregarTalentos, 0) }}
-            className="px-3 py-1.5 rounded-full text-xs font-bold border border-red-300 text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
-          >
-            ✕ Limpar
-          </button>
-        )}
-      </div>
-
-      {/* Contagem */}
-      {!loading && talentos.length > 0 && (
-        <p className="text-sm text-[var(--color-neutral-base)] mb-6 font-medium">
-          Exibindo <strong>{talentosFiltrados.length}</strong> de <strong>{talentos.length}</strong> talentos
-          {filtroArea && <> em <strong>"{filtroArea}"</strong></>}
-          {filtroCidade && <> em <strong>{filtroCidade}</strong></>}
-        </p>
-      )}
-
+      {/* Grid de Cards (Desktop) / Lista Expansível (Mobile) */}
       {loading ? (
-        <div className="flex justify-center items-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--color-primary)]"></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1,2,3,4,5,6,7,8].map(i => (
+            <div key={i} className="h-96 rounded-3xl bg-slate-100 dark:bg-slate-900 animate-pulse" />
+          ))}
         </div>
       ) : talentos.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {talentosFiltrados.map((talento, idx) => {
+          {/* Desktop Grid (Hidden on Mobile) */}
+          <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {talentos.map((talento, idx) => {
               const gradient = getAvatarGradient(talento.nomeCompleto)
-              const inicial = talento.nomeCompleto?.charAt(0)?.toUpperCase() || "?"
+              const inicial = talento.nomeCompleto?.charAt(0).toUpperCase() || "A"
+              
               return (
                 <motion.div
                   key={talento.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: (idx % 12) * 0.04 }}
-                  className="group relative bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                  transition={{ delay: idx * 0.05 }}
+                  className="group bg-[var(--surface)] border border-[var(--border-color)] rounded-[2.5rem] p-6 hover:shadow-2xl hover:shadow-[var(--color-primary)]/10 hover:-translate-y-2 transition-all duration-500 flex flex-col h-full"
                 >
-                  {/* Faixa de cor no topo */}
-                  <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
-
-                  <div className="p-5 flex flex-col flex-1">
-                    {/* Avatar + nome */}
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${gradient} p-0.5 shrink-0 shadow-md`}>
-                        <div className="w-full h-full rounded-[10px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden">
-                          {talento.fotoPerfil ? (
-                            <img src={talento.fotoPerfil} alt="Avatar" className="w-full h-full object-cover" />
-                          ) : (
-                            <span className={`text-xl font-black bg-gradient-to-br ${gradient} bg-clip-text text-transparent`}>
-                              {inicial}
-                            </span>
-                          )}
+                  <div className="flex flex-col flex-1">
+                    <div className="flex items-start justify-between mb-6">
+                      <div className="relative">
+                        <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${gradient} p-1 shadow-lg shadow-black/5 ring-4 ring-white dark:ring-slate-900`}>
+                          <div className="w-full h-full rounded-[12px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden">
+                            {talento.fotoPerfil ? (
+                              <img src={talento.fotoPerfil} alt="Avatar" className="w-full h-full object-cover" />
+                            ) : (
+                              <span className={`text-xl font-black bg-gradient-to-br ${gradient} bg-clip-text text-transparent`}>
+                                {inicial}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-base text-[var(--foreground)] truncate leading-tight">
-                          {talento.nomeCompleto.split(" ")[0]}{" "}
-                          {talento.nomeCompleto.split(" ").slice(-1)[0] !== talento.nomeCompleto.split(" ")[0]
-                            ? talento.nomeCompleto.split(" ").slice(-1)[0]
-                            : ""}
-                        </h3>
-                        {talento.cidade && (
-                          <div className="flex items-center gap-1 text-xs text-[var(--color-neutral-base)] mt-0.5">
-                            <MapPin className="w-3 h-3 shrink-0" />
-                            <span className="truncate">{talento.cidade}</span>
-                          </div>
-                        )}
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">
+                        <MapPin className="w-3 h-3" />
+                        {talento.cidade}
                       </div>
                     </div>
 
-                    {/* Sobre mim */}
-                    {talento.resumo && (
-                      <p className="text-xs text-[var(--color-neutral-base)] leading-relaxed mb-3 line-clamp-2">
-                        {talento.resumo}
-                      </p>
-                    )}
-
-                    {/* Áreas de interesse */}
-                    {talento.areasInteresse.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {talento.areasInteresse.slice(0, 2).map((area, i) => (
-                          <span key={i} className="text-[10px] py-0.5 px-2.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-bold">
+                    <h3 className="text-xl font-bold text-[var(--foreground)] mb-1 group-hover:text-[var(--color-primary)] transition-colors">
+                      {talento.nomeCompleto}
+                    </h3>
+                    
+                    <div className="flex flex-wrap gap-1.5 mb-4 h-6 overflow-hidden">
+                      {talento.areasInteresse.length > 0 ? (
+                        talento.areasInteresse.slice(0, 2).map((area, i) => (
+                          <span key={i} className="text-[10px] py-0.5 px-2.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-bold whitespace-nowrap">
                             {area}
                           </span>
-                        ))}
-                        {talento.areasInteresse.length > 2 && (
-                          <span className="text-[10px] py-0.5 px-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">
-                            +{talento.areasInteresse.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                        ))
+                      ) : (
+                        <span className="text-[10px] py-0.5 px-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 font-medium italic">Sem áreas</span>
+                      )}
+                    </div>
 
-                    {/* Habilidades */}
-                    {talento.habilidades.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mb-4">
-                        {talento.habilidades.slice(0, 4).map((hab, i) => (
-                          <span key={i} className="text-[10px] py-0.5 px-2 border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)]">
-                            {hab}
-                          </span>
-                        ))}
-                        {talento.habilidades.length > 4 && (
-                          <span className="text-[10px] py-0.5 px-2 border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)]">
-                            +{talento.habilidades.length - 4}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <div className="h-12 mb-4">
+                      <p className="text-xs text-[var(--color-neutral-base)] leading-relaxed line-clamp-3">
+                        {talento.resumo || "Sem descrição disponível."}
+                      </p>
+                    </div>
 
-                    {/* CTA */}
+                    <div className="flex flex-wrap gap-1 mb-6 h-12 overflow-hidden items-start">
+                      {talento.habilidades.slice(0, 6).map((hab, i) => (
+                        <span key={i} className="text-[10px] py-0.5 px-2 border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] whitespace-nowrap">
+                          {hab}
+                        </span>
+                      ))}
+                    </div>
+
                     <div className="mt-auto">
-                      <Link href={`/vitrine/${talento.id}`} className="block w-full">
-                        <button className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r ${gradient} text-white opacity-90 hover:opacity-100 hover:shadow-md group-hover:shadow-lg`}>
+                      <Link href={`/vitrine/${talento.id}`} className="block">
+                        <Button className="w-full rounded-2xl group-hover:bg-[var(--color-accent)] group-hover:text-white transition-all">
                           Ver Perfil Completo
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
+                        </Button>
                       </Link>
                     </div>
                   </div>
@@ -257,26 +211,95 @@ export default function VitrinePage() {
             })}
           </div>
 
-          {/* Carregar mais */}
-          {temMais && (
-            <div className="flex justify-center mt-10">
-              <button
-                onClick={() => setVisiveis(v => v + 12)}
-                className="flex items-center gap-2 px-8 py-3 rounded-full border border-[var(--border-color)] text-[var(--color-neutral-base)] font-bold hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors text-sm"
-              >
-                <ChevronDown className="w-4 h-4" />
-                Ver mais {Math.min(talentos.length - visiveis, 12)} perfis
-              </button>
-            </div>
-          )}
+          {/* Mobile List (Hidden on Desktop) */}
+          <div className="md:hidden space-y-4">
+            {talentos.map((talento, idx) => {
+              const gradient = getAvatarGradient(talento.nomeCompleto)
+              const inicial = talento.nomeCompleto?.charAt(0).toUpperCase() || "A"
+              const isExpanded = expandedId === talento.id
+              
+              return (
+                <motion.div
+                  key={talento.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  className={`bg-[var(--surface)] border ${isExpanded ? "border-[var(--color-primary)]/50 shadow-lg shadow-[var(--color-primary)]/5" : "border-[var(--border-color)]"} rounded-[2rem] overflow-hidden transition-all duration-300`}
+                >
+                  <div 
+                    className="p-4 flex items-center gap-4 cursor-pointer h-[80px]"
+                    onClick={() => setExpandedId(isExpanded ? null : talento.id)}
+                  >
+                    <div className={`w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br ${gradient} p-0.5 shadow-sm overflow-hidden`}>
+                      <div className="w-full h-full rounded-[12px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden">
+                        {talento.fotoPerfil ? (
+                          <img src={talento.fotoPerfil} alt="Avatar" className="w-full h-full object-cover" />
+                        ) : (
+                          <span className={`text-lg font-black bg-gradient-to-br ${gradient} bg-clip-text text-transparent`}>{inicial}</span>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div className="flex-1 overflow-hidden">
+                      <h3 className="font-bold text-[var(--foreground)] truncate text-base leading-tight">{talento.nomeCompleto}</h3>
+                      <p className="text-[10px] text-[var(--color-primary)] font-bold uppercase tracking-wider truncate">
+                        {talento.areasInteresse[0] || "Aprendiz"}
+                      </p>
+                      <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{talento.cidade}</span>
+                      </div>
+                    </div>
+
+                    <div className={`w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-transform ${isExpanded ? "rotate-180" : ""}`}>
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    </div>
+                  </div>
+
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 pb-5 pt-1 space-y-4">
+                          <div className="h-px bg-slate-100 dark:bg-slate-800 w-full" />
+                          
+                          <div>
+                            <p className="text-xs text-[var(--color-neutral-base)] leading-relaxed">
+                              {talento.resumo || "Sem descrição disponível."}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1">
+                            {talento.habilidades.slice(0, 5).map((hab, i) => (
+                              <span key={i} className="text-[9px] py-0.5 px-2 border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)]">
+                                {hab}
+                              </span>
+                            ))}
+                          </div>
+
+                          <Link href={`/vitrine/${talento.id}`} className="block">
+                            <Button className="w-full h-12 rounded-xl text-sm gap-2">
+                              Ver Perfil Completo <ArrowRight className="w-4 h-4" />
+                            </Button>
+                          </Link>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )
+            })}
+          </div>
         </>
       ) : (
-        <div className="text-center py-20 glass-panel rounded-2xl">
-          <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Search className="w-8 h-8 text-slate-400" />
-          </div>
-          <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">Nenhum talento encontrado</h3>
-          <p className="text-[var(--color-neutral-base)]">Tente ajustar seus filtros ou use um termo diferente.</p>
+        <div className="text-center py-20 glass-panel rounded-[3rem]">
+          <User className="w-16 h-16 text-slate-300 mx-auto mb-6" />
+          <h2 className="text-2xl font-bold text-[var(--foreground)] mb-2">Nenhum talento encontrado</h2>
+          <p className="text-[var(--color-neutral-base)]">Tente ajustar seus filtros ou buscar por outra área.</p>
         </div>
       )}
     </div>
