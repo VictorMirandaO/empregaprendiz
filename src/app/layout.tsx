@@ -51,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" prefix="og: https://ogp.me/ns#" suppressHydrationWarning>
       <body className={`${inter.variable} ${sora.variable} font-sans antialiased text-[var(--foreground)] bg-[var(--background)] min-h-screen flex flex-col`}>
         <ThemeProvider
           attribute="class"
