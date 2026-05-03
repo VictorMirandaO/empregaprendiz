@@ -499,7 +499,7 @@ export default function Perfil() {
                           Editar Card
                        </Button>
                        <Link href="/vitrine" className="flex-1 lg:flex-none">
-                         <Button className="w-full rounded-xl h-12 px-6 font-bold bg-white dark:bg-slate-900 text-[var(--foreground)] border border-[var(--border-color)] hover:bg-slate-50 shadow-sm">
+                         <Button className="w-full rounded-xl h-12 px-6 font-bold bg-blue-500 dark:bg-slate-900 text-[var(--foreground)] border border-[var(--border-color)] hover:bg-slate-50 shadow-sm">
                             Ver na Vitrine Real
                          </Button>
                        </Link>
