@@ -28,7 +28,7 @@ export function Footer() {
             </div>
           </div>
           <div className="flex gap-4">
-            <a href="https://wa.me/5599999999999?text=Olá,%20gostaria%20de%20tirar%20uma%20dúvida%20sobre%20o%20Emprega%20Aprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-emerald-500 hover:border-emerald-500 transition-colors">
+            <a href="https://wa.me/553182922596?text=Olá,%20gostaria%20de%20tirar%20uma%20dúvida%20sobre%20o%20Emprega%20Aprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-emerald-500 hover:border-emerald-500 transition-colors">
               <MessageCircle className="w-5 h-5" />
             </a>
             <a href="https://instagram.com/empregaprendiz" target="_blank" rel="noopener noreferrer" className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full text-[var(--color-neutral-base)] hover:text-pink-500 hover:border-pink-500 transition-colors">

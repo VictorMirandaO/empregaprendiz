@@ -178,7 +178,7 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
           </div>
         </div>
 
-        {/* Toggle LGPD */}
+        {/* Toggle LGPD Telefone */}
         <label className="flex items-center gap-3 p-3 rounded-xl border border-[var(--border-color)] cursor-pointer hover:border-[var(--color-primary)]/30 transition-colors">
           {dados.mostrarTelefoneNoPdf ? <Eye className="w-4 h-4 text-emerald-500" /> : <EyeOff className="w-4 h-4 text-[var(--color-neutral-base)]" />}
           <div className="flex-1">
@@ -188,6 +188,19 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
           <div className={`w-10 h-6 rounded-full transition-colors relative ${dados.mostrarTelefoneNoPdf ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-700"}`}
             onClick={() => update({ mostrarTelefoneNoPdf: !dados.mostrarTelefoneNoPdf })}>
             <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${dados.mostrarTelefoneNoPdf ? "left-5" : "left-1"}`} />
+          </div>
+        </label>
+
+        {/* Toggle Foto na Vitrine */}
+        <label className="flex items-center gap-3 p-3 rounded-xl border border-[var(--border-color)] cursor-pointer hover:border-[var(--color-primary)]/30 transition-colors">
+          {dados.mostrarFotoNaVitrine ? <Eye className="w-4 h-4 text-blue-500" /> : <EyeOff className="w-4 h-4 text-[var(--color-neutral-base)]" />}
+          <div className="flex-1">
+            <span className="text-sm font-medium text-[var(--foreground)]">Exibir minha foto na Vitrine</span>
+            <p className="text-[10px] text-[var(--color-neutral-base)]">Se desativado, um avatar genérico será exibido no seu card para as empresas.</p>
+          </div>
+          <div className={`w-10 h-6 rounded-full transition-colors relative ${dados.mostrarFotoNaVitrine ? "bg-blue-500" : "bg-slate-300 dark:bg-slate-700"}`}
+            onClick={() => update({ mostrarFotoNaVitrine: !dados.mostrarFotoNaVitrine })}>
+            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${dados.mostrarFotoNaVitrine ? "left-5" : "left-1"}`} />
           </div>
         </label>
       </section>
@@ -385,19 +398,46 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {["Primeiro Emprego", "Administrativo", "Logística", "Tecnologia", "Vendas", "Atendimento", "Outro"].map(area => {
-            const sel = dados.areasInteresse.includes(area)
+            const sel = area === "Outro"
+              ? dados.areasInteresse.some(a => a.startsWith("Outro") || (!["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a) && a !== ""))
+              : dados.areasInteresse.includes(area)
+            const isOutro = area === "Outro"
             return (
               <label key={area} className={`flex items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition-all text-xs font-medium ${
                 sel ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                     : "border-[var(--border-color)] text-[var(--color-neutral-base)] hover:border-[var(--color-primary)]/30"
               }`}>
                 <input type="checkbox" className="hidden" checked={sel}
-                  onChange={() => update({ areasInteresse: sel ? dados.areasInteresse.filter(a => a !== area) : [...dados.areasInteresse, area] })} />
+                  onChange={() => {
+                    if (isOutro) {
+                      if (sel) {
+                        update({ areasInteresse: dados.areasInteresse.filter(a => ["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a)) })
+                      } else {
+                        update({ areasInteresse: [...dados.areasInteresse.filter(a => ["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a)), "Outro:"] })
+                      }
+                    } else {
+                      update({ areasInteresse: sel ? dados.areasInteresse.filter(a => a !== area) : [...dados.areasInteresse, area] })
+                    }
+                  }} />
                 {area}
               </label>
             )
           })}
         </div>
+        {/* Campo livre para "Outro" */}
+        {dados.areasInteresse.some(a => !(["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a))) && (
+          <input
+            type="text"
+            placeholder="Ex: Saúde, Construção Civil, Moda..."
+            value={dados.areasInteresse.find(a => !(["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a)))?.replace("Outro:", "") || ""}
+            onChange={e => {
+              const val = e.target.value
+              const outras = dados.areasInteresse.filter(a => ["Primeiro Emprego","Administrativo","Logística","Tecnologia","Vendas","Atendimento"].includes(a))
+              update({ areasInteresse: [...outras, val ? val : "Outro:"] })
+            }}
+            className="w-full h-10 px-3 rounded-lg border border-[var(--color-primary)]/50 bg-[var(--color-primary)]/5 text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all text-sm mt-1"
+          />
+        )}
       </section>
 
       <hr className="border-[var(--border-color)]" />

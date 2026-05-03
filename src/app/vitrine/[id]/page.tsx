@@ -14,47 +14,50 @@ import Link from "next/link"
 export default function TalentoDetalhesPage() {
   const { id } = useParams()
   const router = useRouter()
-  const { user, userType } = useAuth()
+  const { user, userType, loading: loadingAuth } = useAuth()
   
   const [talento, setTalento] = React.useState<CurriculoData | null>(null)
   const [desbloqueado, setDesbloqueado] = React.useState(false)
-  const [loading, setLoading] = React.useState(true)
+  const [loadingDados, setLoadingDados] = React.useState(true)
   const [desbloqueando, setDesbloqueando] = React.useState(false)
   const [isGenerating, setIsGenerating] = React.useState(false)
 
   React.useEffect(() => {
+    if (loadingAuth) return;
+
     if (userType === "jovem") {
       sessionStorage.setItem("mostrarErroRestrito", "true")
       router.push("/vitrine")
       return
     }
-    if (!user && !loading) {
+    if (!user) {
       router.push("/entrar/empresa?mensagem=Acesso%20restrito%20para%20empresas")
       return
     }
-    carregarDados()
-  }, [id, user, userType, loading])
 
-  const carregarDados = async () => {
-    setLoading(true)
-    try {
-      const data = await buscarTalentoPorId(id as string)
-      setTalento(data)
-      
-      if (data && user && userType === "empresa") {
-        // Registra visualização
-        await registrarVisualizacao(user.uid, id as string)
+    const carregarDados = async () => {
+      setLoadingDados(true)
+      try {
+        const data = await buscarTalentoPorId(id as string)
+        setTalento(data)
         
-        // Verifica se já desbloqueou
-        const unlockInfo = await verificarDesbloqueio(user.uid, id as string)
-        setDesbloqueado(unlockInfo)
+        if (data && user && userType === "empresa") {
+          // Registra visualização
+          await registrarVisualizacao(user.uid, id as string)
+          
+          // Verifica se já desbloqueou
+          const unlockInfo = await verificarDesbloqueio(user.uid, id as string)
+          setDesbloqueado(unlockInfo)
+        }
+      } catch (e) {
+        console.error(e)
+      } finally {
+        setLoadingDados(false)
       }
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setLoading(false)
     }
-  }
+
+    carregarDados()
+  }, [id, user, userType, loadingAuth, router])
 
   const handleDesbloquear = async () => {
     if (!user || userType !== "empresa") {
@@ -100,7 +103,7 @@ export default function TalentoDetalhesPage() {
     }
   }
 
-  if (loading) {
+  if (loadingAuth || loadingDados) {
     return (
       <div className="min-h-screen pt-24 flex justify-center items-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--color-primary)]"></div>
@@ -210,7 +213,7 @@ export default function TalentoDetalhesPage() {
                   </div>
                   <div>
                     <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">Telefone</p>
-                    <p className="font-medium">{talento.telefone}</p>
+                    <a href={`https://wa.me/55${talento.telefone?.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-[var(--color-primary)] hover:underline block">{talento.telefone}</a>
                   </div>
                 </div>
                 
@@ -220,7 +223,7 @@ export default function TalentoDetalhesPage() {
                   </div>
                   <div className="overflow-hidden">
                     <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">E-mail</p>
-                    <p className="font-medium truncate" title={talento.email}>{talento.email}</p>
+                    <a href={`mailto:${talento.email}`} className="font-medium break-all hover:text-[var(--color-primary)] hover:underline block" title={talento.email}>{talento.email}</a>
                   </div>
                 </div>
 

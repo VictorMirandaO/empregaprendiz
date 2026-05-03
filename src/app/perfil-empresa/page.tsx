@@ -398,18 +398,7 @@ export default function PerfilEmpresa() {
 
         </div>
 
-        {/* Seção FAQ */}
-        <div className="mt-16 pt-8 border-t border-[var(--border-color)]">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-display font-bold text-[var(--foreground)]">Perguntas Frequentes</h2>
-            <p className="text-[var(--color-neutral-base)] mt-2">Dúvidas sobre como gerenciar as vagas e processos.</p>
-          </div>
-          <div className="max-w-3xl mx-auto space-y-3">
-             {FAQ_EMPRESA.map((faq, i) => (
-                <FaqAccordion key={i} pergunta={faq.p} resposta={faq.r} />
-             ))}
-          </div>
-        </div>
+
 
       </div>
     </div>

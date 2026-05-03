@@ -17,7 +17,7 @@ export default function NossaEquipe() {
     { 
       nome: "Larissa Neres", 
       role: "Membro da Equipe", 
-      quote: "Viverra nascetur tempus tincidunt leo nisl.",
+      quote: "Tecnologia só tem sentido quando resolve um problema real para pessoas reais.",
       icon: Code2,
       color: "from-emerald-500 to-teal-600",
       image: "/equipe/lari_neres.jpeg"
@@ -25,21 +25,21 @@ export default function NossaEquipe() {
     { 
       nome: "Glenda Costantino", 
       role: "Membro da Equipe", 
-      quote: "[Frase a definir pela equipe]",
+      quote: "Cada ideia bem comunicada tem o poder de transformar o futuro de alguém.",
       icon: PenTool,
       color: "from-orange-500 to-red-600",
     },
     { 
       nome: "Luiza Moreira", 
       role: "Membro da Equipe", 
-      quote: "[Frase a definir pela equipe]",
+      quote: "Acredito que todo talento merece ser encontrado, nossa missão é fazer isso acontecer.",
       icon: SearchCheck,
       color: "from-purple-500 to-pink-600",
     },
     { 
       nome: "Danyely Rayane", 
       role: "Membro da Equipe", 
-      quote: "[Frase a definir pela equipe]",
+      quote: "Dar voz a quem está começando é a maior contribuição que posso oferecer.",
       icon: Megaphone,
       color: "from-[var(--color-primary)] to-[var(--color-accent)]",
     }

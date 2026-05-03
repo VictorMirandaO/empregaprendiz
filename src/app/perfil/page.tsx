@@ -285,29 +285,81 @@ export default function Perfil() {
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] text-center flex flex-col items-center justify-center min-h-[200px]">
-                  {cvData.visivelParaEmpresas ? (
-                    <Eye className="w-12 h-12 text-emerald-500 mb-4" />
-                  ) : (
-                    <EyeOff className="w-12 h-12 text-[var(--color-neutral-base)]/50 mb-4" />
-                  )}
-                  <h4 className="text-xl font-bold text-[var(--foreground)] mb-2">Visibilidade</h4>
-                  <p className="text-[var(--color-neutral-base)] mb-6 font-medium">
-                    {cvData.visivelParaEmpresas 
-                      ? "Seu perfil está visível para empresas que buscam talentos na Vitrine." 
-                      : "Seu perfil está oculto. Empresas não podem te encontrar na Vitrine."}
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                {/* Card: Visibilidade + Foto */}
+                <div className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] flex flex-col gap-4">
+                  <h4 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-[var(--color-primary)]" /> Visibilidade na Vitrine
+                  </h4>
+
+                  {/* Toggle visível para empresas */}
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                    <div>
+                      <p className="text-sm font-medium text-[var(--foreground)]">Perfil visível</p>
+                      <p className="text-xs text-[var(--color-neutral-base)]">
+                        {cvData.visivelParaEmpresas ? "Empresas podem te encontrar" : "Perfil oculto para empresas"}
+                      </p>
+                    </div>
+                    <div className={`w-10 h-6 rounded-full relative cursor-pointer transition-colors ${cvData.visivelParaEmpresas ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-700"}`}
+                      onClick={() => setActiveTab("curriculo")}>
+                      <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${cvData.visivelParaEmpresas ? "left-5" : "left-1"}`} />
+                    </div>
+                  </div>
+
+                  {/* Toggle foto */}
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                    <div>
+                      <p className="text-sm font-medium text-[var(--foreground)]">Foto na Vitrine</p>
+                      <p className="text-xs text-[var(--color-neutral-base)]">
+                        {cvData.mostrarFotoNaVitrine ? "Sua foto aparece no card" : "Avatar genérico exibido"}
+                      </p>
+                    </div>
+                    <div className={`w-10 h-6 rounded-full relative cursor-pointer transition-colors ${cvData.mostrarFotoNaVitrine ? "bg-blue-500" : "bg-slate-300 dark:bg-slate-700"}`}
+                      onClick={() => setActiveTab("curriculo")}>
+                      <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${cvData.mostrarFotoNaVitrine ? "left-5" : "left-1"}`} />
+                    </div>
+                  </div>
+
+                  <p className="text-[10px] text-[var(--color-neutral-base)] text-center">Clique nos toggles para ir ao editor</p>
+                </div>
+
+                {/* Card: Apre IA */}
+                <div className="glass-panel p-6 rounded-3xl border border-[var(--color-primary)]/20 bg-gradient-to-t from-[var(--color-primary)]/5 to-transparent flex flex-col items-center text-center justify-center">
+                  <Bot className="w-10 h-10 text-[var(--color-primary)] mb-3" />
+                  <h4 className="text-base font-bold text-[var(--foreground)] mb-1">Apre IA</h4>
+                  <p className="text-[var(--color-neutral-base)] text-xs mb-4 font-medium">Dicas de entrevista, direitos trabalhistas e mais — em segundos.</p>
+                  <Link href="/assistente"><Button className="rounded-full text-sm border-none bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary)]/90">Iniciar Bate-Papo</Button></Link>
+                </div>
+
+                {/* Card: Currículo */}
+                <div className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] flex flex-col">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-emerald-500" /> Meu Currículo
+                    </h4>
+                    <span className="text-emerald-500 font-black text-sm">{profileCompletion}%</span>
+                  </div>
+                  <div className="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+                    <motion.div className="h-full bg-emerald-500" initial={{ width: 0 }} animate={{ width: `${profileCompletion}%` }} transition={{ duration: 1, ease: "easeOut" }} />
+                  </div>
+                  <p className="text-xs text-[var(--color-neutral-base)] mb-4 flex-1">
+                    {profileCompletion < 100
+                      ? "Complete seu perfil para aparecer em destaque para os recrutadores."
+                      : "Parabéns! Seu currículo está completo. 🎉"}
                   </p>
-                  <Button variant="outline" className="rounded-full shadow-sm" onClick={() => setActiveTab("curriculo")}>
-                    Alterar Configuração
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button className="flex-1 h-10 text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm border-none" onClick={() => setActiveTab("curriculo")}>
+                      {profileCompletion < 100 ? "Completar" : "Editar"}
+                    </Button>
+                    <Link href="/curriculo">
+                      <Button variant="outline" className="h-10 text-xs font-bold px-3 border-[var(--border-color)]">
+                        <Download className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
-                <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] text-center flex flex-col items-center justify-center min-h-[200px] border-[var(--color-primary)]/20 bg-gradient-to-t from-[var(--color-primary)]/5 to-transparent">
-                  <Bot className="w-12 h-12 text-[var(--color-primary)] mb-4" />
-                  <h4 className="text-xl font-bold text-[var(--foreground)] mb-2">Apre IA</h4>
-                  <p className="text-[var(--color-neutral-base)] mb-6 font-medium">Nossa Inteligência Artificial está pronta para te ajudar com dicas de entrevistas.</p>
-                  <Link href="/assistente"><Button className="rounded-full shadow-lg border-none bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary)]/90">Iniciar Bate-Papo</Button></Link>
-                </div>
+
               </div>
 
               {/* Zona de Perigo */}

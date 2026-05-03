@@ -46,15 +46,15 @@ export default function SuportePage() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-[var(--color-primary)]/50 transition-colors group cursor-pointer">
+          <a href="https://wa.me/553182922596?text=Olá,%20gostaria%20de%20tirar%20uma%20dúvida%20sobre%20o%20Emprega%20Aprendiz" target="_blank" rel="noopener noreferrer" className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-green-500/50 transition-colors group cursor-pointer no-underline">
             <div className="w-12 h-12 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
                <Phone className="w-6 h-6" />
             </div>
             <div>
                <p className="font-bold text-[var(--foreground)] group-hover:text-green-500 transition-colors">WhatsApp</p>
-               <span className="flex text-sm text-[var(--color-neutral-base)]">(31) 99999-9999</span>
+               <span className="flex text-sm text-[var(--color-neutral-base)]">(31) 8292-2596</span>
             </div>
-          </div>
+          </a>
           <div className="glass-panel p-6 rounded-2xl border border-[var(--border-color)] flex items-center gap-4 hover:border-pink-500/50 transition-colors group cursor-pointer">
             <div className="w-12 h-12 rounded-full bg-pink-500/10 text-pink-500 flex items-center justify-center shrink-0">
                <Instagram className="w-6 h-6" />

@@ -80,6 +80,7 @@ export interface CurriculoData {
 
   // Metadados
   visivelParaEmpresas: boolean;
+  mostrarFotoNaVitrine: boolean;
   templateId: string;
 
   totalVisualizacoes: number;
@@ -113,6 +114,7 @@ export const CURRICULO_VAZIO: CurriculoData = {
   areasInteresse: [],
   idiomas: [{ nome: "Português", nivel: "Nativo" }],
   visivelParaEmpresas: true,
+  mostrarFotoNaVitrine: true,
   templateId: "padrao",
   totalVisualizacoes: 0,
   totalFavoritos: 0,
@@ -230,6 +232,10 @@ function migrarDadosAntigos(data: any): CurriculoData {
     visivelParaEmpresas:
       data.visivelParaEmpresas !== undefined
         ? data.visivelParaEmpresas
+        : true,
+    mostrarFotoNaVitrine:
+      data.mostrarFotoNaVitrine !== undefined
+        ? data.mostrarFotoNaVitrine
         : true,
     templateId: data.templateId || "padrao",
     totalVisualizacoes: data.totalVisualizacoes || 0,

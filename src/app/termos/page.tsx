@@ -169,6 +169,12 @@ export default function TermosPage() {
                       <li><strong>Direito ao Remanejo:</strong> A alteração e retificação integral sem burocracias das incorreções de currículo.</li>
                     </ul>
 
+                    <h3 className="text-xl font-bold text-[var(--foreground)] mt-10 mb-4">4. Autorização de Imagem na Vitrine de Talentos</h3>
+                    <p>A plataforma oferece ao jovem a opção de exibir ou não sua foto de perfil na Vitrine de Talentos, página pública acessível às empresas conveniadas. Essa escolha é feita de forma autônoma e pode ser alterada a qualquer momento nas configurações do perfil.</p>
+                    <p className="p-4 bg-blue-500/10 text-blue-800 dark:text-blue-200 rounded-xl my-4 text-sm font-medium border border-blue-500/20">
+                      <strong>Controle é seu:</strong> Ao optar por não exibir a imagem, o perfil do jovem continua visível na Vitrine com um avatar genérico. O contato e as habilidades permanecem disponíveis para as empresas após o desbloqueio, mas nenhuma foto é compartilhada sem seu consentimento explícito.
+                    </p>
+
                     <div className="bg-slate-50 dark:bg-slate-800 p-8 rounded-2xl mt-12 text-center border border-[var(--border-color)]">
                       <p className="font-bold text-[var(--color-primary)] tracking-widest text-xs uppercase mb-2">Canal Oficial do Encarregado (DPO)</p>
                       <h4 className="text-xl font-bold text-[var(--foreground)] mb-3">Dúvidas? Exercício de exclusão da conta?</h4>
@@ -211,7 +217,7 @@ export default function TermosPage() {
                     </ul>
 
                     <h3 className="text-xl font-bold text-[var(--foreground)] mt-10 mb-4">D. Renovação e Consentimento Passivo</h3>
-                    <p>Você compreende que reservamo-nos o direito de aperfeiçoar os Termos e que essas alterações, dependendo de sua criticidade técnica, serão refletidas via popup informativo na Homepage do painel. Ao continuar a trafegar visualmente pelas rotas de Vagas e salvar Edições apontará que sua anuência acatou as diretrizes supracitadas.</p>
+                    <p>Você compreende que reservamo-nos o direito de aperfeioçar os Termos e que essas alterações, dependendo de sua criticidade técnica, serão refletidas via popup informativo na Homepage do painel. Ao continuar a navegar pela Vitrine de Talentos e salvar Edições apontará que sua anuência acatou as diretrizes supracitadas.</p>
                   </motion.div>
                 )}
 

@@ -21,7 +21,7 @@ export default function SobreProjeto() {
     {
       icon: Sparkles,
       title: "A Nossa Solução",
-      desc: "[AGUARDANDO NOVO TEXTO DA EQUIPE: Insira aqui a nova descrição da Nossa Solução fornecida pelo time de conteúdo.]"
+      desc: "A solução é a Vitrine de Talentos: um espaço onde o jovem monta seu perfil profissional e empresas verificadas o encontram diretamente, sem burocracia. Unido a isso, o Assistente Inteligente Apre orienta cada candidato em tempo real, desde a montagem do currículo até os direitos trabalhistas, tornando o caminho para o primeiro emprego mais claro, humano e acessível."
     },
     {
       icon: BookOpen,

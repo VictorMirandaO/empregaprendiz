@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
-import { LayoutDashboard, Briefcase, Users, Settings, LogOut, Loader2, Building2, Menu, ChevronLeft, ChevronRight, X, Search, Heart, Unlock } from "lucide-react"
+import { LayoutDashboard, Briefcase, Users, Settings, LogOut, Loader2, Building2, Menu, ChevronLeft, ChevronRight, X, Search, Heart, Unlock, HelpCircle } from "lucide-react"
 import { buscarEmpresaPorId, Empresa } from "@/servicos/empresas"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -99,6 +99,7 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
     { href: "/menu-empresa/favoritos", label: "Favoritos", icon: Heart },
     { href: "/menu-empresa/desbloqueados", label: "Desbloqueados", icon: Unlock },
     { href: "/perfil-empresa", label: "Perfil Empresa", icon: Settings },
+    { href: "/menu-empresa/faq", label: "Dúvidas Frequentes", icon: HelpCircle },
   ]
 
   const SidebarContent = ({ isDrawer = false }) => (
