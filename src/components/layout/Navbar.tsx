@@ -11,7 +11,6 @@ import { useAuth } from "@/contextos/AuthContext"
 import { NavbarLogo } from "@/components/ThemeLogo"
 import { buscarEmpresaPorId, Empresa } from "@/servicos/empresas"
 
-
 export function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = React.useState(false)
@@ -30,20 +29,21 @@ export function Navbar() {
   const displayEmail = userType === "empresa" && empresaState ? empresaState.emailCorporativo : user?.email
   const displayAvatar = userType === "empresa" && empresaState?.logoUrl ? empresaState.logoUrl : (user?.photoURL || "/default-avatar.png")
 
-  const navLinks = [
+  // Links dinâmicos por tipo de usuário
+  const navLinks = userType === "empresa" ? [
+    { href: "/", label: "Início", icon: LayoutDashboard },
+    { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
+    { href: "/menu-empresa/favoritos", label: "Favoritos", icon: Heart },
+    { href: "/menu-empresa/desbloqueados", label: "Desbloqueados", icon: Unlock },
+    { href: "/menu-empresa/faq", label: "FAQ / Ajuda", icon: Info },
+    { href: "/perfil-empresa", label: "Minha Empresa", icon: User },
+  ] : [
     { href: "/", label: "Início", icon: Search },
     { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
     { href: "/cursos", label: "Cursos Gratuitos", icon: BookOpen },
     { href: "/como-funciona", label: "Como Funciona", icon: Info },
-    { href: userType === "empresa" ? "/menu-empresa" : "/dashboard", label: userType === "empresa" ? "Painel" : "Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   ]
-
-  const companyLinks = userType === "empresa" ? [
-    { href: "/menu-empresa/talentos", label: "Buscar Talentos", icon: Search },
-    { href: "/menu-empresa/favoritos", label: "Favoritos", icon: Heart },
-    { href: "/menu-empresa/desbloqueados", label: "Desbloqueados", icon: Unlock },
-    { href: "/perfil-empresa", label: "Meu Perfil", icon: User },
-  ] : []
 
   // Bloqueia scroll quando menu mobile aberto
   React.useEffect(() => {
@@ -156,12 +156,6 @@ export function Navbar() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            drag="y"
-            dragConstraints={{ top: -100, bottom: 0 }}
-            dragElastic={0.1}
-            onDragEnd={(_, info) => {
-              if (info.offset.y < -50) setIsOpen(false)
-            }}
             className="fixed inset-x-4 top-24 z-40 glass-panel border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-6 flex flex-col gap-2 md:hidden shadow-2xl overflow-y-auto max-h-[80vh] overscroll-contain"
           >
             <div className="mb-4 pb-4 border-b border-border">
@@ -187,30 +181,6 @@ export function Navbar() {
               )
             })}
 
-            {companyLinks.length > 0 && (
-              <div className="mt-2 pt-4 border-t border-border flex flex-col gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-4 mb-1">Painel da Empresa</span>
-                {companyLinks.map((link) => {
-                  const isActive = pathname === link.href
-                  const Icon = link.icon
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setIsOpen(false)}
-                      className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-colors ${
-                        isActive
-                          ? "bg-[var(--color-accent)] text-white shadow-md"
-                          : "text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5 bg-black/[0.02] dark:bg-white/[0.02]"
-                      }`}
-                    >
-                      <Icon className="w-5 h-5 opacity-80" />
-                      {link.label}
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
             <div className="mt-4 pt-4 border-t border-border flex flex-col gap-2">
               <Link href="/configuracoes" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-black/5 text-[var(--foreground)] font-semibold transition-colors">
                 <Settings className="w-5 h-5 opacity-80" /> Configurações de Acessibilidade

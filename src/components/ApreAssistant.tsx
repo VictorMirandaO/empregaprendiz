@@ -4,6 +4,7 @@ import * as React from "react"
 import { Bot, X, Send } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
+import { useAuth } from "@/contextos/AuthContext"
 
 type Message = {
   role: "user" | "assistant"
@@ -12,7 +13,10 @@ type Message = {
 
 export function ApreAssistant() {
   const pathname = usePathname()
-  const isEmpresaRoute = pathname.startsWith("/menu-empresa") || pathname.startsWith("/perfil-empresa")
+  const { userType } = useAuth()
+  
+  // Decide se mostra o modo empresa baseado no tipo de usuário ou na rota
+  const isEmpresaRoute = userType === "empresa" || pathname.startsWith("/menu-empresa") || pathname.startsWith("/perfil-empresa")
 
   const [isOpen, setIsOpen] = React.useState(false)
   const [messages, setMessages] = React.useState<Message[]>([])
@@ -22,7 +26,7 @@ export function ApreAssistant() {
       { 
         role: "assistant", 
         content: isEmpresaRoute 
-          ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar com dúvidas operacionais sobre como publicar vagas, gerenciar candidatos ou o processo de ativação. Como posso ser útil hoje?"
+          ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar a encontrar os melhores talentos para sua empresa, explicar como funciona o desbloqueio de contatos ou o processo de ativação da sua conta. Como posso ser útil hoje?"
           : "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" 
       }
     ])
@@ -70,9 +74,9 @@ export function ApreAssistant() {
     "Direitos do Aprendiz"
   ]
   const suggestionsEmpresa = [
-    "Como publico uma vaga?",
-    "Status de candidaturas",
-    "Como funciona a seleção?"
+    "Como encontro talentos?",
+    "Como desbloquear contatos?",
+    "Como funciona a vitrine?"
   ]
 
   const suggestions = isEmpresaRoute ? suggestionsEmpresa : suggestionsJovem

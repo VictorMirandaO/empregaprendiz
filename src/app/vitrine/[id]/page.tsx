@@ -129,9 +129,12 @@ export default function TalentoDetalhesPage() {
         <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-r from-[var(--color-primary)]/10 to-[var(--color-accent)]/10" />
         
         <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start pt-8">
-          <div className="w-32 h-32 rounded-3xl bg-white dark:bg-slate-800 shadow-lg flex items-center justify-center shrink-0 overflow-hidden border-4 border-white dark:border-slate-800">
-            <User className="w-16 h-16 text-slate-300" />
-            {/* Foto viria aqui se existir */}
+          <div className="w-32 h-32 rounded-3xl bg-white dark:bg-slate-800 shadow-lg flex items-center justify-center shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 relative group">
+            {talento.fotoPerfil && talento.mostrarFotoNaVitrine ? (
+              <img src={talento.fotoPerfil} alt={talento.nomeCompleto} className="w-full h-full object-cover" />
+            ) : (
+              <User className="w-16 h-16 text-slate-300" />
+            )}
           </div>
           
           <div className="flex-1">

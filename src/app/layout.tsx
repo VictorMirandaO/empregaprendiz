@@ -5,6 +5,7 @@ import { AuthProvider } from "@/contextos/AuthContext";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ApreAssistant } from "@/components/ApreAssistant";
+import { RouteGuard } from "@/components/RouteGuard";
 import "./globals.css";
 
 const inter = Inter({
@@ -61,9 +62,11 @@ export default function RootLayout({
         >
           <AuthProvider>
             <Navbar />
-            <main className="flex-1 w-full pt-4">
-              {children}
-            </main>
+            <RouteGuard>
+              <main className="flex-1 w-full pt-4">
+                {children}
+              </main>
+            </RouteGuard>
             <Footer />
             <ApreAssistant />
           </AuthProvider>

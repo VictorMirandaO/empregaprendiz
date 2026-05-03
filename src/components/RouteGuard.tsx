@@ -1,0 +1,46 @@
+"use client"
+
+import * as React from "react"
+import { useAuth } from "@/contextos/AuthContext"
+import { usePathname, useRouter } from "next/navigation"
+
+const ROTAS_SOMENTE_JOVEM = ["/cursos", "/como-funciona", "/dashboard", "/perfil"]
+const ROTAS_SOMENTE_EMPRESA = ["/menu-empresa", "/perfil-empresa"]
+
+export function RouteGuard({ children }: { children: React.ReactNode }) {
+  const { user, userType, loading } = useAuth()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  React.useEffect(() => {
+    if (loading) return
+
+    // Proteção para Empresa acessando rotas de Jovem
+    if (userType === "empresa") {
+      const isRotaJovem = ROTAS_SOMENTE_JOVEM.some(rota => pathname.startsWith(rota))
+      if (isRotaJovem) {
+        console.log("Acesso negado: Empresa tentando acessar rota de Jovem")
+        router.push("/") // Ou para /menu-empresa
+      }
+    }
+
+    // Proteção para Jovem acessando rotas de Empresa
+    if (userType === "jovem" || !user) {
+      const isRotaEmpresa = ROTAS_SOMENTE_EMPRESA.some(rota => pathname.startsWith(rota))
+      if (isRotaEmpresa) {
+        console.log("Acesso negado: Jovem/Visitante tentando acessar rota de Empresa")
+        router.push(user ? "/vitrine" : "/entrar/empresa")
+      }
+    }
+  }, [user, userType, loading, pathname, router])
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[var(--color-primary)]"></div>
+      </div>
+    )
+  }
+
+  return <>{children}</>
+}

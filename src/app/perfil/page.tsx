@@ -300,33 +300,6 @@ export default function Perfil() {
           {activeTab === "geral" && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               
-              <div className="glass-panel p-5 md:p-8 rounded-2xl md:rounded-[2.5rem] border border-[var(--border-color)] shadow-sm bg-gradient-to-r from-emerald-500/5 to-transparent">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-                  <div className="flex-1 w-full">
-                    <div className="flex justify-between items-center mb-3">
-                      <h3 className="font-bold text-[var(--foreground)] text-base md:text-lg">Perfil do Aluno</h3>
-                      <span className="text-emerald-500 font-black text-lg md:text-xl">{profileCompletion}%</span>
-                    </div>
-                    <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner mb-4">
-                      <motion.div 
-                        className="h-full bg-emerald-500"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${profileCompletion}%` }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                      />
-                    </div>
-                    <p className="text-sm md:text-base text-[var(--color-neutral-base)] font-medium leading-tight">
-                      Complete seus dados de currículo para destacar seu perfil para o RH.
-                    </p>
-                  </div>
-                  {profileCompletion < 100 && (
-                    <Button className="w-full sm:w-auto shrink-0 h-11 md:h-12 px-6 md:px-8 rounded-xl font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-500/20 border-none" onClick={() => setActiveTab("curriculo")}>
-                      Completar Perfil
-                    </Button>
-                  )}
-                </div>
-              </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
 
                 {/* Card: Visibilidade + Foto */}
@@ -490,7 +463,7 @@ export default function Perfil() {
                         💡 Dica de Ouro
                       </h4>
                       <p className="text-[var(--color-neutral-base)] text-sm leading-relaxed font-medium">
-                        O card ao lado é exatamente como os recrutadores te veem na vitrine. 
+                        O card <span className="lg:hidden">acima</span><span className="hidden lg:inline">ao lado</span> é exatamente como os recrutadores te veem na vitrine. 
                         <strong> Fotos nítidas</strong> e um <strong>resumo objetivo</strong> aumentam em até 3x as chances de ser notado.
                       </p>
                     </div>
