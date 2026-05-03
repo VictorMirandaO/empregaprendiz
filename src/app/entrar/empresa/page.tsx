@@ -168,7 +168,7 @@ export default function EmpresaAuth() {
             <Building2 className="w-8 h-8" />
           </div>
           <h1 className="text-3xl font-display font-bold text-[var(--foreground)]">Acesso para Empresas</h1>
-          <p className="text-[var(--color-neutral-base)] mt-2">Publique vagas e encontre os melhores jovens talentos.</p>
+          <p className="text-[var(--color-neutral-base)] mt-2">Explore a vitrine e desbloqueie os melhores talentos.</p>
         </div>
 
         <AnimatePresence mode="wait">

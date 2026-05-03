@@ -4,7 +4,7 @@ import * as React from "react"
 import { useAuth } from "@/contextos/AuthContext"
 import { usePathname, useRouter } from "next/navigation"
 
-const ROTAS_SOMENTE_JOVEM = ["/cursos", "/como-funciona", "/dashboard", "/perfil"]
+const ROTAS_SOMENTE_JOVEM = ["/cursos", "/dashboard", "/perfil"]
 const ROTAS_SOMENTE_EMPRESA = ["/menu-empresa", "/perfil-empresa"]
 
 export function RouteGuard({ children }: { children: React.ReactNode }) {
@@ -17,10 +17,14 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
 
     // Proteção para Empresa acessando rotas de Jovem
     if (userType === "empresa") {
-      const isRotaJovem = ROTAS_SOMENTE_JOVEM.some(rota => pathname.startsWith(rota))
+      const isRotaJovem = ROTAS_SOMENTE_JOVEM.some(rota => {
+        // Verifica se é exatamente a rota ou se é uma subrota (ex: /perfil/edit)
+        // mas garante que não seja o prefixo de uma rota de empresa (ex: /perfil-empresa)
+        return pathname === rota || (pathname.startsWith(rota + "/") && !pathname.startsWith("/perfil-empresa"))
+      })
       if (isRotaJovem) {
         console.log("Acesso negado: Empresa tentando acessar rota de Jovem")
-        router.push("/") // Ou para /menu-empresa
+        router.push("/")
       }
     }
 

@@ -87,7 +87,7 @@ export default function Entrar() {
                   <Building2 className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--foreground)] text-center md:text-left w-full mb-2">Sou Empresa</h3>
-                <p className="text-sm text-[var(--color-neutral-base)] text-center md:text-left">Quero publicar vagas e encontrar talentos</p>
+                <p className="text-sm text-[var(--color-neutral-base)] text-center md:text-left">Encontre talentos e conecte-se diretamente</p>
               </button>
             </div>
           </motion.div>
@@ -106,7 +106,7 @@ export default function Entrar() {
                 EA
               </div>
               <h1 className="text-2xl md:text-3xl font-display font-bold text-[var(--foreground)]">Bem-vindo de volta</h1>
-              <p className="text-[var(--color-neutral-base)] mt-2">Acesse sua conta para ver novas vagas.</p>
+              <p className="text-[var(--color-neutral-base)] mt-2">Explore a vitrine e desbloqueie os melhores talentos.</p>
             </div>
 
             <div className="glass-panel p-6 rounded-3xl border border-[var(--border-color)]">

@@ -76,14 +76,14 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-12 flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-lg mx-auto"
         >
-          <Link href={userType === "empresa" ? "/menu-empresa" : "/vitrine"} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/perfil-empresa" : "/vitrine"} className="w-full sm:w-auto">
             <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
-              {userType === "empresa" ? "Acessar Painel" : "Explorar Vitrine"}
+              {userType === "empresa" ? "Acessar Dashboard" : "Explorar Vitrine"}
             </Button>
           </Link>
-          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/perfil" : "/cadastro")} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/perfil" : "/cadastro")} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              {userType === "empresa" ? "Meu Perfil Empresa" : (user ? "Meu Currículo / Perfil" : "Criar Perfil Jovem")}
+              {userType === "empresa" ? "Acessar Painel" : (user ? "Meu Currículo / Perfil" : "Criar Perfil Jovem")}
             </Button>
           </Link>
         </motion.div>
@@ -259,9 +259,9 @@ export default function Home() {
             Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/vitrine" : "/cadastro")}>
+            <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>
               <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
-                {userType === "empresa" ? "Acessar Painel" : (user ? "Explorar Vitrine" : "Criar Perfil Jovem")}
+                {userType === "empresa" ? "Acessar Dashboard" : (user ? "Explorar Vitrine" : "Criar Perfil Jovem")}
               </Button>
             </Link>
             <Link href="/como-funciona">

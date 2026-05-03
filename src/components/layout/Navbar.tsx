@@ -31,12 +31,11 @@ export function Navbar() {
 
   // Links dinâmicos por tipo de usuário
   const navLinks = userType === "empresa" ? [
-    { href: "/", label: "Início", icon: LayoutDashboard },
+    { href: "/", label: "Início", icon: Search },
     { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
-    { href: "/menu-empresa/favoritos", label: "Favoritos", icon: Heart },
-    { href: "/menu-empresa/desbloqueados", label: "Desbloqueados", icon: Unlock },
-    { href: "/menu-empresa/faq", label: "FAQ / Ajuda", icon: Info },
-    { href: "/perfil-empresa", label: "Minha Empresa", icon: User },
+    { href: "/perfil-empresa", label: "Dashboard", icon: User },
+    { href: "/menu-empresa", label: "Painel", icon: LayoutDashboard },
+    { href: "/como-funciona", label: "Como Funciona", icon: Info },
   ] : [
     { href: "/", label: "Início", icon: Search },
     { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
