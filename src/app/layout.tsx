@@ -20,28 +20,6 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: "EmpregAprendiz | Vitrine de Talentos e Currículo Profissional",
   description: "A maior vitrine de talentos para Jovens Aprendizes. Crie seu currículo profissional gratuito e seja encontrado pelas melhores empresas do Brasil.",
-  openGraph: {
-    title: "EmpregAprendiz | Vitrine de Talentos",
-    description: "Crie seu currículo profissional e seja encontrado pelas melhores empresas.",
-    url: "https://empregaprendiz.com.br",
-    siteName: "EmpregAprendiz",
-    images: [
-      {
-        url: "/logos/log_white-bg.png",
-        width: 1200,
-        height: 630,
-        alt: "EmpregAprendiz Logo",
-      },
-    ],
-    locale: "pt_BR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "EmpregAprendiz | Vitrine de Talentos",
-    description: "Crie seu currículo profissional e seja encontrado pelas melhores empresas.",
-    images: ["/logos/log_white-bg.png"],
-  },
 };
 
 export default function RootLayout({
