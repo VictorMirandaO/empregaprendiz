@@ -5,9 +5,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Aplica no-store apenas para páginas HTML para garantir atualizações de conteúdo.
-        // Exclui explicitamente pastas de ativos estáticos para não quebrar o cache/preload do navegador.
-        source: '/((?!api|_next/static|_next/image|favicon.ico|logos|apoio).*)', 
+        // Aplica no-store para evitar cache de páginas HTML antigas.
+        // Exclui caminhos do Next.js e pastas de ativos para permitir o acesso de scrapers e cache de imagens.
+        source: '/((?!_next|favicon.ico|logos|apoio|api).*)', 
         headers: [
           {
             key: 'Cache-Control',
