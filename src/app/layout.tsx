@@ -18,6 +18,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://empregaprendiz.com.br'),
   title: "Conectando Jovens ao futuro",
   description: "Crie seu currículo digital gratuito, destaque suas habilidades e seja encontrado por empresas de forma simples, moderna e segura.",
   openGraph: {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "Emprega Aprendiz",
     images: [
       {
-        url: "/apoio/banner_link_ep.png",
+        url: "https://empregaprendiz.com.br/apoio/banner_link_ep.png",
         width: 1200,
         height: 630,
         alt: "Emprega Aprendiz - Conectando jovens ao futuro",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Conectando Jovens ao futuro",
     description: "Crie seu currículo digital gratuito, destaque suas habilidades e seja encontrado por empresas de forma simples, moderna e segura.",
-    images: ["/apoio/banner_link_ep.png"],
+    images: ["https://empregaprendiz.com.br/apoio/banner_link_ep.png"],
   },
 };
 
