@@ -7,16 +7,17 @@ export function proxy(request: NextRequest) {
   // Lista de robôs (incluindo as recomendações oficiais da Hostinger)
   const isBot = /facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|meta-externalagent|meta-externalfetcher/i.test(userAgent)
 
-  if (!isBot) {
-    // Para usuários humanos, forçamos o "no-cache" total para evitar o problema da Hostinger
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
-    response.headers.set('Pragma', 'no-cache')
-    response.headers.set('Expires', '0')
-    response.headers.set('Surrogate-Control', 'no-store')
-  } else {
-    // Para robôs, permitimos um cache leve para garantir que o banner seja lido corretamente
+  // Se for robô, libera com cache amigável e retorna IMEDIATAMENTE
+  if (isBot) {
     response.headers.set('Cache-Control', 'public, max-age=3600')
+    return response
   }
+
+  // Para usuários humanos, forçamos o "no-cache" total
+  response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+  response.headers.set('Pragma', 'no-cache')
+  response.headers.set('Expires', '0')
+  response.headers.set('Surrogate-Control', 'no-store')
 
   return response
 }
