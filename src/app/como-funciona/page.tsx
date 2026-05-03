@@ -57,7 +57,7 @@ export default function ComoFunciona() {
               <span>Simples & Direto</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--foreground)] mb-6 tracking-tight">
-              A jornada da <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Primeira Vaga</span>
+              A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Primeiro Emprego</span>
             </h1>
             <p className="text-xl md:text-2xl text-[var(--color-neutral-base)] max-w-2xl mx-auto font-medium">
               Sem dor de cabeça. Desenhamos um processo intuitivo para que você foque no que importa: a entrevista.

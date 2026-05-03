@@ -43,12 +43,12 @@ const FAQ_EMPRESA = [
   { p: "Posso exigir experiência para Jovem Aprendiz?", r: "Por ser focado normalmente no primeiro emprego, não se pode exigir experiência profissional prévia para aprendizes segundo a lei." },
   { p: "Há limitação de idade?", r: "Sim. O Jovem Aprendiz precisa ter de 14 a 24 anos incompletos. Para Estágio, é necessário no mínimo 16 anos (sem teto máximo de idade)." },
   { p: "O que significa \"Pré-selecionado\"?", r: "Quando você marca um candidato como \"Pré-selecionado\", os dados de contato dele (e-mail e telefone) são desbloqueados para você. Isso significa que você aprovou o currículo e quer entrar em contato para dar continuidade ao processo — como uma conversa inicial ou chamada para entrevista presencial." },
-  { p: "Como publico uma vaga?", r: "No painel da empresa, clique em \"Minhas Vagas\" e depois em \"+ Nova Vaga\". Preencha os campos obrigatórios e clique em \"Publicar\". A vaga fica imediatamente visível para os jovens." },
-  { p: "Como funciona o processo de candidatura?", r: "Os jovens encontram sua vaga na plataforma e se candidatam com um clique. Você recebe uma notificação e pode visualizar o perfil e currículo de cada candidato no painel." },
+  { p: "Como encontro talentos?", r: "Acesse a 'Vitrine de Talentos' no seu painel. Lá você pode filtrar por cidade e área de interesse para encontrar os jovens que mais se encaixam no perfil da sua empresa." },
+  { p: "Como funciona a seleção?", r: "Os jovens aparecem na vitrine e você demonstra interesse. Ao marcar um candidato como 'Pré-selecionado', você desbloqueia o contato dele para agendar uma entrevista." },
   { p: "Como entro em contato com um candidato?", r: "Após marcar o candidato como \"Pré-selecionado\", o e-mail e telefone dele ficam visíveis no card. O contato acontece fora da plataforma — por telefone, WhatsApp ou e-mail." },
-  { p: "Posso editar uma vaga após publicar?", r: "Sim! Acesse \"Minhas Vagas\", clique em \"Editar\" na vaga desejada e faça as alterações necessárias. Vagas encerradas não podem ser editadas." },
+  { p: "Onde vejo meus favoritos?", r: "Acesse a seção 'Favoritos' no menu da empresa. Lá ficam salvos todos os perfis que você gostou mas ainda não desbloqueou o contato." },
   { p: "Como funciona a ativação da minha conta?", r: "Após o cadastro, enviamos uma senha de ativação para o seu e-mail corporativo. Insira essa senha na tela de ativação para liberar o acesso completo ao painel." },
-  { p: "O que acontece se eu excluir uma vaga?", r: "A vaga é encerrada e fica no histórico. Os candidatos que já se inscreveram são notificados que a vaga foi encerrada. Esta ação não pode ser desfeita." },
+  { p: "Como a IA ajuda minha empresa?", r: "Nossa IA (Apre) ajuda o jovem a chegar mais preparado para você, orientando-o na criação de um currículo profissional e realista." },
   { p: "Como atualizo o perfil da minha empresa?", r: "Acesse \"Meu Perfil Empresa\" pelo menu lateral. Você pode atualizar logo, telefone e descrição da empresa. O e-mail corporativo não pode ser alterado após o cadastro." }
 ];
 

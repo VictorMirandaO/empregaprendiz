@@ -18,8 +18,34 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "EmpregAprendiz | Sua primeira vaga começa aqui",
-  description: "O caminho mais claro para o seu primeiro emprego. Vagas de Jovem Aprendiz e Estágio, gerador de currículo e IA para orientação de carreira.",
+  title: "EmpregAprendiz | Vitrine de Talentos e Currículo Profissional",
+  description: "A maior vitrine de talentos para Jovens Aprendizes. Crie seu currículo profissional gratuito e seja encontrado pelas melhores empresas do Brasil.",
+  openGraph: {
+    title: "EmpregAprendiz | Vitrine de Talentos",
+    description: "A maior vitrine de talentos para Jovens Aprendizes. Crie seu currículo profissional gratuito e seja encontrado pelas melhores empresas.",
+    url: "https://empregaprendiz.com.br",
+    siteName: "EmpregAprendiz",
+    images: [
+      {
+        url: "/logos/log_white-bg.png",
+        width: 800,
+        height: 800,
+        alt: "EmpregAprendiz Logo",
+      },
+    ],
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EmpregAprendiz | Vitrine de Talentos",
+    description: "A maior vitrine de talentos para Jovens Aprendizes.",
+    images: ["/logos/log_white-bg.png"],
+  },
+  icons: {
+    icon: "/logos/log_white-bg.png",
+    apple: "/logos/log_white-bg.png",
+  },
 };
 
 export default function RootLayout({
