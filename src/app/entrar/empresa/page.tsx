@@ -45,7 +45,7 @@ export default function EmpresaAuth() {
       if (userType === "empresa") {
         router.push("/menu-empresa")
       } else {
-        router.push("/vagas")
+        router.push("/perfil")
       }
     }
   }, [user, userType, authLoading, router])

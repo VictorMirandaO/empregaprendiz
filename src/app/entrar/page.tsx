@@ -25,7 +25,7 @@ export default function Entrar() {
       if (userType === "empresa") {
         router.push("/menu-empresa")
       } else {
-        router.push("/vagas")
+        router.push("/perfil")
       }
     }
   }, [user, userType, authLoading, router])

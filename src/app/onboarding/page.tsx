@@ -274,7 +274,7 @@ export default function Onboarding() {
 
         <div className="w-full mt-8 flex justify-end gap-3">
           {step === 4 && (
-            <Link href="/vagas">
+            <Link href="/perfil">
               <Button variant="outline" className="gap-2 px-6">
                 <Search className="w-4 h-4" /> Explorar Vagas
               </Button>
