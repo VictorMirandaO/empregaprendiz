@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
-import { Building2, Edit3, Loader2, ArrowRight, Save, MapPin, Mail, Phone, FileText, CheckCircle2, LayoutDashboard, ChevronDown, Briefcase } from "lucide-react"
+import { Building2, Edit3, Loader2, ArrowRight, Save, MapPin, Mail, Phone, FileText, CheckCircle2, LayoutDashboard, ChevronDown, Briefcase, Target, X, Plus } from "lucide-react"
 import { db, storage } from "@/servicos/firebase"
 import imageCompression from 'browser-image-compression'
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { buscarEmpresaPorId, atualizarEmpresa, Empresa } from "@/servicos/empresas"
+import { buscarEmpresaPorId, atualizarEmpresa, Empresa, PerfilBuscaJovem } from "@/servicos/empresas"
 import { buscarInteracoesEmpresa } from "@/servicos/interacoes"
 
 // Extrai Magic Bytes para validação real do arquivo no frontend (antes de enviar ao storage)
@@ -98,6 +98,12 @@ export default function PerfilEmpresa() {
   const [saving, setSaving] = React.useState(false)
   const [feedback, setFeedback] = React.useState("")
   
+  // Match state
+  const [perfilBusca, setPerfilBusca] = React.useState<PerfilBuscaJovem>({ areasInteresse: [], habilidades: [], cidade: "" })
+  const [novaArea, setNovaArea] = React.useState("")
+  const [novaHabilidade, setNovaHabilidade] = React.useState("")
+  const [novoIdioma, setNovoIdioma] = React.useState("")
+  
   // Stats
   const [metricas, setMetricas] = React.useState({
     totalFavoritos: 0,
@@ -105,7 +111,22 @@ export default function PerfilEmpresa() {
   })
 
   // Has changes
-  const hasChanges = empresa && (telefone !== (empresa.telefone || "") || descricao !== (empresa.descricao || ""));
+  const hasChanges = empresa && (
+    telefone !== (empresa.telefone || "") || 
+    descricao !== (empresa.descricao || "") ||
+    JSON.stringify(perfilBusca) !== JSON.stringify(empresa.perfilBusca || { areasInteresse: [], habilidades: [], cidade: "", idiomas: [] })
+  );
+
+  // Auto-save
+  React.useEffect(() => {
+    if (!hasChanges || saving || !empresa) return;
+    
+    const timeoutId = setTimeout(() => {
+      handleSave();
+    }, 1500);
+    
+    return () => clearTimeout(timeoutId);
+  }, [telefone, descricao, perfilBusca, hasChanges, empresa]);
 
   React.useEffect(() => {
     if (authLoading) return
@@ -143,6 +164,7 @@ export default function PerfilEmpresa() {
         setEmpresa(emp)
         setTelefone(emp.telefone || "")
         setDescricao(emp.descricao || "")
+        if (emp.perfilBusca) setPerfilBusca(emp.perfilBusca)
 
         // Busca métricas reais das interações
         const [favs, desbs] = await Promise.all([
@@ -226,10 +248,11 @@ export default function PerfilEmpresa() {
     try {
       await atualizarEmpresa(user.uid, {
         telefone,
-        descricao
+        descricao,
+        perfilBusca
       })
-      setEmpresa(prev => prev ? { ...prev, telefone, descricao } : prev)
-      setFeedback("Dados atualizados com sucesso!")
+      setEmpresa(prev => prev ? { ...prev, telefone, descricao, perfilBusca } : prev)
+      setFeedback("Salvo automaticamente ✓")
       setTimeout(() => setFeedback(""), 3000)
     } catch (e) {
       alert("Erro ao salvar os dados.")
@@ -303,15 +326,203 @@ export default function PerfilEmpresa() {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
-          
           <div className="lg:col-span-2 space-y-6">
-            
+               {/* Perfil Desejado (Match) */}
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="glass-panel p-6 md:p-8 rounded-3xl border border-[var(--border-color)]">
+              <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b border-[var(--border-color)] pb-4 gap-4">
+                <div>
+                  <h2 className="text-xl font-bold flex items-center gap-2 mb-1">
+                    <Target className="w-5 h-5 text-emerald-500" /> 
+                    Que Jovem Você Busca? (Match da Vitrine)
+                  </h2>
+                  <p className="text-xs text-[var(--color-neutral-base)]">
+                    Configure o perfil ideal. Esses dados calculam a porcentagem de Match com os currículos.
+                  </p>
+                </div>
+                {(saving || feedback) && (
+                  <span className={`text-sm font-bold ${saving ? 'text-[var(--color-primary)] animate-pulse' : 'text-emerald-500'} shrink-0 bg-black/5 dark:bg-white/5 px-4 py-2 rounded-full`}>
+                    {saving ? "Salvando..." : feedback}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-6">
+                 <div>
+                   <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Cidade do Jovem</label>
+                   <div className="relative">
+                      <MapPin className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-neutral-base)]" />
+                      <input 
+                        type="text" 
+                        value={perfilBusca.cidade || ""} 
+                        onChange={(e) => setPerfilBusca({ ...perfilBusca, cidade: e.target.value })}
+                        className="w-full h-12 pl-12 pr-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: São Paulo"
+                      />
+                   </div>
+                 </div>
+
+                 <div>
+                   <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Áreas de Interesse</label>
+                   <div className="flex gap-2 mb-2">
+                     <input 
+                        type="text" 
+                        value={novaArea} 
+                        onChange={(e) => setNovaArea(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (novaArea.trim() && !perfilBusca.areasInteresse?.includes(novaArea.trim())) {
+                              setPerfilBusca({ ...perfilBusca, areasInteresse: [...(perfilBusca.areasInteresse || []), novaArea.trim()] });
+                              setNovaArea("");
+                            }
+                          }
+                        }}
+                        className="flex-1 h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: Tecnologia, Administrativo"
+                     />
+                     <button type="button" onClick={() => {
+                        if (novaArea.trim() && !perfilBusca.areasInteresse?.includes(novaArea.trim())) {
+                          setPerfilBusca({ ...perfilBusca, areasInteresse: [...(perfilBusca.areasInteresse || []), novaArea.trim()] });
+                          setNovaArea("");
+                        }
+                     }} className="h-12 w-12 flex items-center justify-center rounded-xl shrink-0 border-2 border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors">
+                        <Plus className="w-5 h-5" />
+                     </button>
+                   </div>
+                   <div className="flex flex-wrap gap-2">
+                     {(perfilBusca.areasInteresse || []).map((area, i) => (
+                       <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-xs font-bold">
+                         {area}
+                         <button onClick={() => setPerfilBusca({ ...perfilBusca, areasInteresse: perfilBusca.areasInteresse?.filter((_, idx) => idx !== i) })} className="hover:text-red-500 transition-colors">
+                           <X className="w-3 h-3" />
+                         </button>
+                       </span>
+                     ))}
+                   </div>
+                 </div>
+
+                 <div>
+                   <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Habilidades Específicas</label>
+                   <div className="flex gap-2 mb-2">
+                     <input 
+                        type="text" 
+                        value={novaHabilidade} 
+                        onChange={(e) => setNovaHabilidade(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (novaHabilidade.trim() && !perfilBusca.habilidades?.includes(novaHabilidade.trim())) {
+                              setPerfilBusca({ ...perfilBusca, habilidades: [...(perfilBusca.habilidades || []), novaHabilidade.trim()] });
+                              setNovaHabilidade("");
+                            }
+                          }
+                        }}
+                        className="flex-1 h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: Pacote Office, Comunicação"
+                     />
+                     <button type="button" onClick={() => {
+                        if (novaHabilidade.trim() && !perfilBusca.habilidades?.includes(novaHabilidade.trim())) {
+                          setPerfilBusca({ ...perfilBusca, habilidades: [...(perfilBusca.habilidades || []), novaHabilidade.trim()] });
+                          setNovaHabilidade("");
+                        }
+                     }} className="h-12 w-12 flex items-center justify-center rounded-xl shrink-0 border-2 border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors">
+                        <Plus className="w-5 h-5" />
+                     </button>
+                   </div>
+                   <div className="flex flex-wrap gap-2">
+                     {(perfilBusca.habilidades || []).map((hab, i) => (
+                       <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 text-[var(--foreground)] text-xs font-medium border border-[var(--border-color)]">
+                         {hab}
+                         <button onClick={() => setPerfilBusca({ ...perfilBusca, habilidades: perfilBusca.habilidades?.filter((_, idx) => idx !== i) })} className="hover:text-red-500 transition-colors">
+                           <X className="w-3 h-3" />
+                         </button>
+                       </span>
+                     ))}
+                   </div>
+                 </div>
+
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                     <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Idade Mínima</label>
+                     <input 
+                        type="number" 
+                        value={perfilBusca.idadeMinima || ""} 
+                        onChange={(e) => setPerfilBusca({ ...perfilBusca, idadeMinima: e.target.value ? parseInt(e.target.value) : undefined })}
+                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: 16"
+                        min="14"
+                        max="24"
+                     />
+                   </div>
+                   <div>
+                     <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Idade Máxima</label>
+                     <input 
+                        type="number" 
+                        value={perfilBusca.idadeMaxima || ""} 
+                        onChange={(e) => setPerfilBusca({ ...perfilBusca, idadeMaxima: e.target.value ? parseInt(e.target.value) : undefined })}
+                        className="w-full h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: 22"
+                        min="14"
+                        max="24"
+                     />
+                   </div>
+                 </div>
+
+                 <div>
+                   <label className="text-xs font-bold uppercase tracking-wider text-[var(--color-neutral-base)] block mb-2">Idiomas Desejados</label>
+                   <div className="flex gap-2 mb-2">
+                     <input 
+                        type="text" 
+                        value={novoIdioma} 
+                        onChange={(e) => setNovoIdioma(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (novoIdioma.trim() && !perfilBusca.idiomas?.includes(novoIdioma.trim())) {
+                              setPerfilBusca({ ...perfilBusca, idiomas: [...(perfilBusca.idiomas || []), novoIdioma.trim()] });
+                              setNovoIdioma("");
+                            }
+                          }
+                        }}
+                        className="flex-1 h-12 px-4 rounded-xl border border-[var(--border-color)] bg-[var(--background)] text-[var(--foreground)] focus:border-[var(--color-accent)] transition-colors outline-none"
+                        placeholder="Ex: Inglês, Espanhol"
+                     />
+                     <button type="button" onClick={() => {
+                        if (novoIdioma.trim() && !perfilBusca.idiomas?.includes(novoIdioma.trim())) {
+                          setPerfilBusca({ ...perfilBusca, idiomas: [...(perfilBusca.idiomas || []), novoIdioma.trim()] });
+                          setNovoIdioma("");
+                        }
+                     }} className="h-12 w-12 flex items-center justify-center rounded-xl shrink-0 border-2 border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors">
+                        <Plus className="w-5 h-5" />
+                     </button>
+                   </div>
+                   <div className="flex flex-wrap gap-2">
+                     {(perfilBusca.idiomas || []).map((idioma, i) => (
+                       <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-accent)]/10 text-[var(--color-accent)] text-xs font-bold">
+                         {idioma}
+                         <button onClick={() => setPerfilBusca({ ...perfilBusca, idiomas: perfilBusca.idiomas?.filter((_, idx) => idx !== i) })} className="hover:text-red-500 transition-colors">
+                           <X className="w-3 h-3" />
+                         </button>
+                       </span>
+                     ))}
+                   </div>
+                 </div>
+              </div>
+            </motion.div>
+
             {/* Contato & Descrição */}
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-panel p-6 md:p-8 rounded-3xl border border-[var(--border-color)]">
-              <h2 className="text-xl font-bold flex items-center gap-2 mb-6 border-b border-[var(--border-color)] pb-4">
-                <FileText className="w-5 h-5 text-[var(--color-accent)]" /> 
-                Informações da Conta
-              </h2>
+              <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b border-[var(--border-color)] pb-4 gap-4">
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[var(--color-accent)]" /> 
+                  Informações da Conta
+                </h2>
+                {(saving || feedback) && (
+                  <span className={`text-sm font-bold ${saving ? 'text-[var(--color-primary)] animate-pulse' : 'text-emerald-500'} shrink-0 bg-black/5 dark:bg-white/5 px-4 py-2 rounded-full`}>
+                    {saving ? "Salvando..." : feedback}
+                  </span>
+                )}
+              </div>
 
               <div className="space-y-6">
                  <div>
@@ -357,15 +568,6 @@ export default function PerfilEmpresa() {
                      {descricao.length} / 500
                    </div>
                  </div>
-
-                 {(hasChanges || feedback) && (
-                   <div className="flex items-center justify-between pt-2">
-                     <span className="text-sm font-bold text-emerald-500 animate-pulse">{feedback}</span>
-                     <Button onClick={handleSave} disabled={saving} className="bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white border-none gap-2 px-6">
-                       <Save className="w-4 h-4" /> {saving ? "Salvando..." : "Salvar Alterações"}
-                     </Button>
-                   </div>
-                 )}
               </div>
             </motion.div>
           </div>
@@ -378,7 +580,7 @@ export default function PerfilEmpresa() {
               </div>
               <h3 className="text-xl font-display font-bold text-[var(--foreground)] mb-2">Painel da Empresa</h3>
               <p className="text-[var(--color-neutral-base)] text-sm mb-6 leading-relaxed font-medium">
-                Gerencie suas vagas ativas, visualize currículos recebidos e gerencie o acompanhamento dos jovens pré-selecionados para entrevista.
+                Gerencie seus Jovens Talentos, visualize currículos recebidos e gerencie o acompanhamento dos jovens pré-selecionados para entrevista.
               </p>
               <Link href="/menu-empresa" className="w-full">
                 <Button className="w-full h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white font-bold gap-2 text-base">

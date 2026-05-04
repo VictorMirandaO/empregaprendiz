@@ -3,11 +3,12 @@
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
-import { buscarTalentoPorId } from "@/servicos/talentos"
+import { buscarTalentoPorId, calcularMatch, MatchDetail } from "@/servicos/talentos"
 import { CurriculoData } from "@/servicos/curriculo"
-import { verificarDesbloqueio, desbloquearContato, registrarVisualizacao } from "@/servicos/interacoes"
+import { buscarEmpresaPorId } from "@/servicos/empresas"
+import { verificarDesbloqueio, desbloquearContato, registrarVisualizacao, verificarFavorito, favoritarJovem } from "@/servicos/interacoes"
 import { motion } from "framer-motion"
-import { ArrowLeft, MapPin, Star, Phone, Mail, FileText, Lock, CheckCircle2, User, Loader2 } from "lucide-react"
+import { ArrowLeft, MapPin, Star, Phone, Mail, FileText, Lock, CheckCircle2, User, Loader2, Target, Heart } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
 
@@ -17,7 +18,11 @@ export default function TalentoDetalhesPage() {
   const { user, userType, loading: loadingAuth } = useAuth()
   
   const [talento, setTalento] = React.useState<CurriculoData | null>(null)
+  const [matchScore, setMatchScore] = React.useState<number | undefined>(undefined)
+  const [matchDetails, setMatchDetails] = React.useState<MatchDetail[] | undefined>(undefined)
   const [desbloqueado, setDesbloqueado] = React.useState(false)
+  const [favoritado, setFavoritado] = React.useState(false)
+  const [favoritando, setFavoritando] = React.useState(false)
   const [loadingDados, setLoadingDados] = React.useState(true)
   const [desbloqueando, setDesbloqueando] = React.useState(false)
   const [isGenerating, setIsGenerating] = React.useState(false)
@@ -34,15 +39,32 @@ export default function TalentoDetalhesPage() {
         setTalento(data)
         
         if (data && user && userType === "empresa") {
-          // Registra visualização
-          await registrarVisualizacao(user.uid, id as string)
+          let currentMatchScore: number | undefined = undefined;
+
+          // Calcula Match primeiro
+          const emp = await buscarEmpresaPorId(user.uid)
+          if (emp?.perfilBusca) {
+            const matchRes = calcularMatch(emp.perfilBusca, data)
+            currentMatchScore = matchRes.score;
+            setMatchScore(matchRes.score)
+            setMatchDetails(matchRes.detalhes)
+          }
+
+          // Registra visualização passando o score
+          await registrarVisualizacao(user.uid, id as string, currentMatchScore)
           
           // Verifica se já desbloqueou
           const unlockInfo = await verificarDesbloqueio(user.uid, id as string)
           setDesbloqueado(unlockInfo)
+
+          // Verifica se já favoritou
+          const favInfo = await verificarFavorito(user.uid, id as string)
+          setFavoritado(favInfo)
+
         } else {
           // Reset de segurança: Garante que visitantes ou jovens não vejam dados de uma sessão anterior
           setDesbloqueado(false)
+          setFavoritado(false)
         }
       } catch (e) {
         console.error(e)
@@ -70,6 +92,28 @@ export default function TalentoDetalhesPage() {
       console.error(e)
     } finally {
       setDesbloqueando(false)
+    }
+  }
+
+  const handleFavoritar = async () => {
+    if (!user || userType !== "empresa") {
+      router.push("/entrar/empresa")
+      return
+    }
+    
+    // Se já tá favoritado, não faz nada por enquanto ou desfavorita (foco em favoritar no momento)
+    if (favoritado) return;
+
+    setFavoritando(true)
+    try {
+      const success = await favoritarJovem(user.uid, id as string)
+      if (success) {
+        setFavoritado(true)
+      }
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setFavoritando(false)
     }
   }
 
@@ -128,7 +172,32 @@ export default function TalentoDetalhesPage() {
         {/* Banner de fundo sutil */}
         <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-r from-[var(--color-primary)]/10 to-[var(--color-accent)]/10" />
         
-        <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start pt-8">
+        {matchScore !== undefined && matchDetails && matchDetails.length > 0 && (
+          <div className="relative z-10 mb-6 mt-4 p-5 rounded-2xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border border-[var(--border-color)] shadow-sm">
+            <div className="flex items-center gap-2 mb-4 border-b border-[var(--border-color)] pb-3">
+              <Target className={`w-5 h-5 ${matchScore >= 70 ? 'text-emerald-500' : matchScore >= 40 ? 'text-amber-500' : 'text-slate-500'}`} />
+              <h3 className="font-bold text-[var(--foreground)]">Análise de Compatibilidade (Match: {matchScore}%)</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              {matchDetails.map((detalhe, idx) => (
+                <div key={idx} className="flex items-start gap-2">
+                  {detalhe.atingiu === true ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  ) : detalhe.atingiu === "parcial" ? (
+                    <div className="w-4 h-4 rounded-full bg-amber-500 shrink-0 mt-0.5 flex items-center justify-center text-[10px] text-white font-bold opacity-80">-</div>
+                  ) : (
+                    <div className="w-4 h-4 rounded-full bg-red-400 shrink-0 mt-0.5 flex items-center justify-center text-[10px] text-white font-bold opacity-60">X</div>
+                  )}
+                  <span className={`${detalhe.atingiu === false ? 'text-[var(--color-neutral-base)] opacity-70' : 'text-[var(--foreground)] font-medium'}`}>
+                    {detalhe.texto}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start pt-4">
           <div className="w-32 h-32 rounded-3xl bg-white dark:bg-slate-800 shadow-lg flex items-center justify-center shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 relative group">
             {talento.fotoPerfil && talento.mostrarFotoNaVitrine ? (
               <img src={talento.fotoPerfil} alt={talento.nomeCompleto} className="w-full h-full object-cover" />
@@ -138,9 +207,11 @@ export default function TalentoDetalhesPage() {
           </div>
           
           <div className="flex-1">
-            <h1 className="text-3xl font-display font-bold text-[var(--foreground)] mb-2">
-              {talento.nomeCompleto}
-            </h1>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
+              <h1 className="text-3xl font-display font-bold text-[var(--foreground)]">
+                {talento.nomeCompleto}
+              </h1>
+            </div>
             <div className="flex flex-wrap items-center gap-4 text-[var(--color-neutral-base)] mb-4">
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {talento.cidade}</span>
             </div>
@@ -201,7 +272,23 @@ export default function TalentoDetalhesPage() {
         <div className="md:col-span-1">
           {/* Card de Contato */}
           <div className="bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-3xl p-6 sticky top-24">
-            <h3 className="font-bold text-lg mb-6">Informações de Contato</h3>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-bold text-lg">Informações de Contato</h3>
+              {userType === "empresa" && (
+                <button 
+                  onClick={handleFavoritar}
+                  disabled={favoritando || favoritado}
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-all ${favoritado ? 'bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/30' : 'bg-[var(--surface)] border border-[var(--border-color)] text-slate-400 hover:text-red-500 hover:border-red-200 shadow-sm'}`}
+                  title={favoritado ? "Salvo nos Favoritos" : "Adicionar aos Favoritos"}
+                >
+                  {favoritando ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Heart className={`w-5 h-5 ${favoritado ? 'fill-current' : ''}`} />
+                  )}
+                </button>
+              )}
+            </div>
             
             {desbloqueado ? (
               <div className="space-y-4">

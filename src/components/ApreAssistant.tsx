@@ -5,6 +5,9 @@ import { Bot, X, Send } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/contextos/AuthContext"
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { carregarCurriculo, CurriculoData } from "@/servicos/curriculo"
 
 type Message = {
   role: "user" | "assistant"
@@ -20,14 +23,37 @@ export function ApreAssistant() {
 
   const [isOpen, setIsOpen] = React.useState(false)
   const [messages, setMessages] = React.useState<Message[]>([])
+  const [curriculo, setCurriculo] = React.useState<any | null>(null)
   
+  const { user } = useAuth()
+
+  React.useEffect(() => {
+    if (user && userType === "jovem") {
+      carregarCurriculo(user.uid).then(data => {
+        if (data) {
+          // Simplifica os dados para não sobrecarregar o prompt
+          const simplified = {
+            nomeCompleto: data.nomeCompleto,
+            resumo: data.resumo,
+            escolaridade: data.escolaridade,
+            habilidades: data.habilidades,
+            certificados: data.certificados?.map(c => c.nome),
+            experiencias: data.experiencias?.map(e => e.titulo),
+            areasInteresse: data.areasInteresse
+          }
+          setCurriculo(simplified)
+        }
+      })
+    }
+  }, [user, userType])
+
   React.useEffect(() => {
     setMessages([
       { 
         role: "assistant", 
         content: isEmpresaRoute 
-          ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar a encontrar os melhores talentos para sua empresa, explicar como funciona o desbloqueio de contatos ou o processo de ativação da sua conta. Como posso ser útil hoje?"
-          : "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" 
+          ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar a encontrar os melhores talentos na nossa Vitrine, explicar como funciona o desbloqueio de contatos ou a ativação da sua conta. Como posso ser útil hoje?"
+          : "Oi! Eu sou o Apre, seu mentor de carreira. Analisei seu perfil e estou pronto para te dar dicas de como brilhar na Vitrine de Talentos e conquistar seu primeiro emprego. Quer saber como melhorar seu currículo ou quais cursos fazer?" 
       }
     ])
   }, [isEmpresaRoute])
@@ -56,7 +82,11 @@ export function ApreAssistant() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMsg, isEmpresa: isEmpresaRoute })
+        body: JSON.stringify({ 
+          message: userMsg, 
+          isEmpresa: isEmpresaRoute,
+          curriculoData: curriculo 
+        })
       })
       const data = await res.json()
 
@@ -76,7 +106,7 @@ export function ApreAssistant() {
   const suggestionsEmpresa = [
     "Como encontro talentos?",
     "Como desbloquear contatos?",
-    "Como funciona a vitrine?"
+    "O que é a Vitrine de Talentos?"
   ]
 
   const suggestions = isEmpresaRoute ? suggestionsEmpresa : suggestionsJovem
@@ -111,7 +141,16 @@ export function ApreAssistant() {
                 </div>
               </div>
               <button 
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  setIsOpen(false)
+                  // Limpa as mensagens ao fechar para não "lembrar" na próxima vez, garantindo privacidade
+                  setMessages([{ 
+                    role: "assistant", 
+                    content: isEmpresaRoute 
+                      ? "Olá! Eu sou o Apre, o assistente da plataforma. Posso te ajudar a encontrar os melhores talentos na nossa Vitrine, explicar como funciona o desbloqueio de contatos ou a ativação da sua conta. Como posso ser útil hoje?"
+                      : "Oi! Eu sou o Apre, seu assistente virtual. Posso tirar suas dúvidas sobre Jovem Aprendiz, entrevistas ou como montar seu currículo. O que você quer saber?" 
+                  }])
+                }}
                 className="p-2 hover:bg-white/20 rounded-full transition-colors"
                 aria-label="Fechar janela"
               >
@@ -133,7 +172,21 @@ export function ApreAssistant() {
                       ? 'bg-[var(--color-primary)] text-white rounded-tr-sm' 
                       : 'bg-black/5 dark:bg-white/10 text-[var(--foreground)] rounded-tl-sm'
                   }`}>
-                    {msg.content}
+                    <div className="markdown-content">
+                      <ReactMarkdown 
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
+                          ul: ({node, ...props}) => <ul className="list-disc ml-4 mb-2" {...props} />,
+                          ol: ({node, ...props}) => <ol className="list-decimal ml-4 mb-2" {...props} />,
+                          li: ({node, ...props}) => <li className="mb-1" {...props} />,
+                          strong: ({node, ...props}) => <strong className="font-bold text-[var(--color-primary)] dark:text-blue-400" {...props} />,
+                          a: ({node, ...props}) => <a className="text-[var(--color-primary)] underline hover:opacity-80" target="_blank" rel="noopener noreferrer" {...props} />
+                        }}
+                      >
+                        {msg.content}
+                      </ReactMarkdown>
+                    </div>
                   </div>
                 </div>
               ))}

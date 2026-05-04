@@ -21,7 +21,7 @@ async function getNomeEmpresa(empresaId: string): Promise<string> {
   return "Uma empresa";
 }
 
-export async function registrarVisualizacao(empresaId: string, jovemId: string) {
+export async function registrarVisualizacao(empresaId: string, jovemId: string, matchScore?: number) {
   if (!db) return;
   
   try {
@@ -52,10 +52,15 @@ export async function registrarVisualizacao(empresaId: string, jovemId: string) 
     });
 
     // 4. Cria notificação
+    let textoNotificacao = `Seu perfil foi visualizado por ${empresaNome}.`;
+    if (matchScore && matchScore >= 80) {
+      textoNotificacao = `🔥 A empresa ${empresaNome} visualizou seu currículo e vocês possuem um Match Alto (${matchScore}%)!`;
+    }
+
     await criarNotificacao(
       jovemId, 
       "perfil_visto", 
-      `Seu perfil foi visualizado por ${empresaNome}.`, 
+      textoNotificacao, 
       empresaNome
     );
   } catch (error) {
@@ -162,6 +167,23 @@ export async function verificarDesbloqueio(empresaId: string, jovemId: string): 
     return !snap.empty;
   } catch (error) {
     console.error("Erro ao verificar desbloqueio:", error);
+    return false;
+  }
+}
+
+export async function verificarFavorito(empresaId: string, jovemId: string): Promise<boolean> {
+  if (!db) return false;
+  try {
+    const q = query(
+      collection(db, "interacoes"),
+      where("empresaId", "==", empresaId),
+      where("jovemId", "==", jovemId),
+      where("tipo", "==", "favorito")
+    );
+    const snap = await getDocs(q);
+    return !snap.empty;
+  } catch (error) {
+    console.error("Erro ao verificar favorito:", error);
     return false;
   }
 }

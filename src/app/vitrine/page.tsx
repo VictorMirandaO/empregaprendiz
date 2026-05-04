@@ -2,10 +2,13 @@
 
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Search, MapPin, ArrowRight, User, Sparkles, ChevronDown } from "lucide-react"
+import { Search, MapPin, ArrowRight, User, Sparkles, ChevronDown, Target, Heart, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
 import { buscarTalentosVitrine, TalentoBusca } from "@/servicos/talentos"
+import { useAuth } from "@/contextos/AuthContext"
+import { buscarEmpresaPorId, PerfilBuscaJovem } from "@/servicos/empresas"
+import { buscarInteracoesEmpresa, favoritarJovem } from "@/servicos/interacoes"
 
 const AREAS_SUGERIDAS = ["Administrativo", "Tecnologia", "Vendas", "Atendimento", "Logística", "Primeiro Emprego"]
 
@@ -26,22 +29,43 @@ function getAvatarGradient(nome: string) {
 }
 
 export default function VitrinePage() {
+  const { user, userType } = useAuth()
+  const [perfilBusca, setPerfilBusca] = React.useState<PerfilBuscaJovem | undefined>()
+
   const [talentos, setTalentos] = React.useState<TalentoBusca[]>([])
   const [loading, setLoading] = React.useState(true)
   const [expandedId, setExpandedId] = React.useState<string | null>(null)
+  const [favoritosIds, setFavoritosIds] = React.useState<Set<string>>(new Set())
+  const [favoritandoId, setFavoritandoId] = React.useState<string | null>(null)
   
   // Filtros
   const [filtroArea, setFiltroArea] = React.useState("")
   const [filtroCidade, setFiltroCidade] = React.useState("")
 
   React.useEffect(() => {
-    carregarTalentos()
-  }, [])
+    if (user && userType === "empresa") {
+      buscarEmpresaPorId(user.uid).then(emp => {
+        if (emp?.perfilBusca) {
+          setPerfilBusca(emp.perfilBusca)
+          carregarTalentos(undefined, emp.perfilBusca)
+        } else {
+          carregarTalentos()
+        }
+      })
+      
+      buscarInteracoesEmpresa(user.uid, "favorito").then(ids => {
+        setFavoritosIds(new Set(ids))
+      })
+      
+    } else if (userType !== undefined) {
+      carregarTalentos()
+    }
+  }, [user, userType])
 
-  const carregarTalentos = async (filtros?: { area?: string, cidade?: string }) => {
+  const carregarTalentos = async (filtros?: { area?: string, cidade?: string }, pb?: PerfilBuscaJovem) => {
     setLoading(true)
     try {
-      const data = await buscarTalentosVitrine(filtros, 50)
+      const data = await buscarTalentosVitrine(filtros, 50, pb || perfilBusca)
       setTalentos(data)
     } catch (e) {
       console.error(e)
@@ -53,6 +77,25 @@ export default function VitrinePage() {
   const handleFiltrar = (e: React.FormEvent) => {
     e.preventDefault()
     carregarTalentos({ area: filtroArea, cidade: filtroCidade })
+  }
+
+  const handleFavoritar = async (e: React.MouseEvent, jovemId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user || userType !== "empresa") return;
+    if (favoritosIds.has(jovemId)) return;
+
+    setFavoritandoId(jovemId)
+    try {
+      const success = await favoritarJovem(user.uid, jovemId)
+      if (success) {
+        setFavoritosIds(prev => new Set(prev).add(jovemId))
+      }
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setFavoritandoId(null)
+    }
   }
 
   return (
@@ -150,6 +193,24 @@ export default function VitrinePage() {
                   <div className="flex flex-col flex-1">
                     <div className="flex items-start justify-between mb-6">
                       <div className="relative">
+                        {userType === "empresa" && (
+                          <button
+                            onClick={(e) => handleFavoritar(e, talento.id)}
+                            disabled={favoritandoId === talento.id || favoritosIds.has(talento.id)}
+                            className={`absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all shadow-md ${
+                              favoritosIds.has(talento.id) 
+                                ? 'bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/30' 
+                                : 'bg-white dark:bg-slate-800 text-slate-300 dark:text-slate-500 border border-slate-100 dark:border-slate-700 hover:text-red-400 hover:border-red-100'
+                            }`}
+                            title={favoritosIds.has(talento.id) ? "Favoritado" : "Favoritar"}
+                          >
+                            {favoritandoId === talento.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Heart className={`w-4 h-4 ${favoritosIds.has(talento.id) ? 'fill-current' : ''}`} />
+                            )}
+                          </button>
+                        )}
                         <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${gradient} p-1 shadow-lg shadow-black/5 ring-4 ring-white dark:ring-slate-900`}>
                           <div className="w-full h-full rounded-[12px] bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden">
                             {talento.fotoPerfil ? (
@@ -162,9 +223,17 @@ export default function VitrinePage() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">
-                        <MapPin className="w-3 h-3" />
-                        {talento.cidade}
+                      <div className="flex flex-col items-end gap-2">
+                        {talento.matchScore !== undefined && (
+                          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-sm border border-[var(--border-color)] ${talento.matchScore >= 70 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : talento.matchScore >= 40 ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+                            <Target className="w-3 h-3" />
+                            {talento.matchScore}% Match
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">
+                          <MapPin className="w-3 h-3" />
+                          {talento.cidade}
+                        </div>
                       </div>
                     </div>
 
@@ -248,11 +317,38 @@ export default function VitrinePage() {
                       <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span className="truncate">{talento.cidade}</span>
+                        {talento.matchScore !== undefined && (
+                          <>
+                            <span className="mx-1">•</span>
+                            <span className={`font-bold flex items-center gap-1 ${talento.matchScore >= 70 ? 'text-emerald-500' : talento.matchScore >= 40 ? 'text-amber-500' : 'text-slate-400'}`}>
+                              <Target className="w-3 h-3" /> {talento.matchScore}%
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
 
-                    <div className={`w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-transform ${isExpanded ? "rotate-180" : ""}`}>
-                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <div className="flex items-center gap-1.5">
+                      {userType === "empresa" && (
+                        <button
+                          onClick={(e) => handleFavoritar(e, talento.id)}
+                          disabled={favoritandoId === talento.id || favoritosIds.has(talento.id)}
+                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                            favoritosIds.has(talento.id) 
+                              ? 'text-red-500 bg-red-50 dark:bg-red-500/10' 
+                              : 'text-slate-400 bg-slate-50 dark:bg-slate-800 hover:bg-red-50 hover:text-red-400'
+                          }`}
+                        >
+                          {favoritandoId === talento.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Heart className={`w-4 h-4 ${favoritosIds.has(talento.id) ? 'fill-current' : ''}`} />
+                          )}
+                        </button>
+                      )}
+                      <div className={`w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-transform ${isExpanded ? "rotate-180" : ""}`}>
+                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                      </div>
                     </div>
                   </div>
 

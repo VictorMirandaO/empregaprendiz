@@ -206,8 +206,44 @@ export default function EmpresaLayout({ children }: { children: React.ReactNode 
         <SidebarContent />
       </aside>
 
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isDrawerOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsDrawerOpen(false)}
+              className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+              className="fixed inset-y-0 left-0 w-[280px] bg-slate-900 border-r border-slate-800 text-slate-300 z-50 lg:hidden flex flex-col shadow-2xl"
+            >
+              <div className="absolute top-4 right-4">
+                <button onClick={() => setIsDrawerOpen(false)} className="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <SidebarContent isDrawer={true} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* Main Content Area */}
-      <main className="flex-1 overflow-x-hidden min-h-screen w-full pt-[100px] lg:pt-[100px] px-4 md:px-8 bg-slate-50 dark:bg-transparent pb-8">
+      <main className="flex-1 overflow-x-hidden min-h-screen w-full pt-[90px] lg:pt-[100px] px-4 md:px-8 bg-slate-50 dark:bg-transparent pb-8">
+        <div className="lg:hidden flex items-center justify-between mb-6 bg-[var(--surface)] p-4 rounded-2xl border border-[var(--border-color)] shadow-sm">
+          <h2 className="font-bold text-[var(--foreground)]">Navegação da Empresa</h2>
+          <button onClick={() => setIsDrawerOpen(true)} className="p-2 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center gap-2 font-bold text-sm">
+            <Menu className="w-5 h-5" /> Menu
+          </button>
+        </div>
+        
         <div className="max-w-6xl mx-auto">
           {children}
         </div>

@@ -55,21 +55,25 @@ export default function MenuEmpresaDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <motion.div whileHover={{ y: -5 }} className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] relative overflow-hidden">
-          <div className="w-12 h-12 rounded-2xl bg-pink-500/10 flex items-center justify-center text-pink-500 mb-4">
-            <Heart className="w-6 h-6" />
-          </div>
-          <h3 className="text-4xl font-black text-[var(--foreground)] mb-1">{metricas.totalFavoritos}</h3>
-          <p className="font-bold text-[var(--color-neutral-base)]">Talentos Favoritados</p>
-        </motion.div>
+        <Link href="/menu-empresa/favoritos" className="block">
+          <motion.div whileHover={{ y: -5 }} className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] relative overflow-hidden h-full cursor-pointer hover:border-pink-500/30 transition-colors">
+            <div className="w-12 h-12 rounded-2xl bg-pink-500/10 flex items-center justify-center text-pink-500 mb-4">
+              <Heart className="w-6 h-6" />
+            </div>
+            <h3 className="text-4xl font-black text-[var(--foreground)] mb-1">{metricas.totalFavoritos}</h3>
+            <p className="font-bold text-[var(--color-neutral-base)]">Talentos Favoritados</p>
+          </motion.div>
+        </Link>
 
-        <motion.div whileHover={{ y: -5 }} className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] relative overflow-hidden">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-4">
-            <Unlock className="w-6 h-6" />
-          </div>
-          <h3 className="text-4xl font-black text-[var(--foreground)] mb-1">{metricas.totalDesbloqueados}</h3>
-          <p className="font-bold text-[var(--color-neutral-base)]">Contatos Desbloqueados</p>
-        </motion.div>
+        <Link href="/menu-empresa/desbloqueados" className="block">
+          <motion.div whileHover={{ y: -5 }} className="glass-panel p-6 rounded-3xl border border-[var(--border-color)] relative overflow-hidden h-full cursor-pointer hover:border-emerald-500/30 transition-colors">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-4">
+              <Unlock className="w-6 h-6" />
+            </div>
+            <h3 className="text-4xl font-black text-[var(--foreground)] mb-1">{metricas.totalDesbloqueados}</h3>
+            <p className="font-bold text-[var(--color-neutral-base)]">Contatos Desbloqueados</p>
+          </motion.div>
+        </Link>
       </div>
 
       <div className="glass-panel p-8 rounded-3xl border border-[var(--border-color)] bg-[var(--color-accent)]/5 border-[var(--color-accent)]/20 flex flex-col items-center justify-center text-center">

@@ -18,6 +18,15 @@ import { db } from "./firebase";
 
 export type EmpresaStatus = "pendente" | "ativo" | "suspenso";
 
+export interface PerfilBuscaJovem {
+  areasInteresse?: string[];
+  habilidades?: string[];
+  cidade?: string;
+  idadeMinima?: number;
+  idadeMaxima?: number;
+  idiomas?: string[];
+}
+
 export interface Empresa {
   id: string; // O mesmo que o Firebase Auth UID
   razaoSocial: string;
@@ -36,6 +45,7 @@ export interface Empresa {
   senhaUsada?: boolean;
   tentativasLogin?: number;
   contatoSuporteExibido?: boolean;
+  perfilBusca?: PerfilBuscaJovem;
   criadaEm: Timestamp | null;
   atualizadaEm: Timestamp | null;
 }
