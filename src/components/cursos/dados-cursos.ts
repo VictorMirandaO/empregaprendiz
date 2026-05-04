@@ -34,14 +34,14 @@ export const PLATAFORMAS_CURSOS: CursoPlataforma[] = [
     imageUrl: "/cursos/escola_virtual.png"
   },
   {
-    id: "senai-play",
-    nome: "SENAI Play",
-    url: "https://www.senaiplay.com.br",
-    categorias: ["Tecnologia", "Administração"],
-    descricao: "Cursos técnicos e profissionalizantes gratuitos.",
-    icone: Briefcase,
-    cor: "bg-red-600",
-    imageUrl: "/cursos/senai_play.png"
+    id: "sest-senat",
+    nome: "SEST SENAT Digital",
+    url: "https://digital.sestsenat.org.br",
+    categorias: ["Saúde e Segurança", "Administração"],
+    descricao: "Cursos profissionalizantes gratuitos do SEST SENAT.",
+    icone: HeartPulse,
+    cor: "bg-blue-500",
+    imageUrl: "/cursos/senat_cursos.jpg"
   },
   {
     id: "sebrae-cursos",
@@ -52,6 +52,16 @@ export const PLATAFORMAS_CURSOS: CursoPlataforma[] = [
     icone: Lightbulb,
     cor: "bg-blue-600",
     imageUrl: "/cursos/sebrae_cursos1.png"
+  },
+  {
+    id: "senai-play",
+    nome: "SENAI Play",
+    url: "https://www.senaiplay.com.br",
+    categorias: ["Tecnologia", "Administração"],
+    descricao: "Cursos técnicos e profissionalizantes gratuitos.",
+    icone: Briefcase,
+    cor: "bg-red-600",
+    imageUrl: "/cursos/senai_play.png"
   },
   {
     id: "coursera",
@@ -75,12 +85,13 @@ export const PLATAFORMAS_CURSOS: CursoPlataforma[] = [
   },
   {
     id: "rh-academy-ciee",
-    nome: "RH Academy - CIEE",
-    url: "https://rhacademy.ciee.org.br",
+    nome: "Saber Virtual - CIEE",
+    url: "https://portal.ciee.org.br/quero-me-preparar/saber-virtual/",
     categorias: ["Desenvolvimento Pessoal", "Administração"],
     descricao: "Cursos gratuitos focados em jovens aprendizes.",
     icone: UserCheck,
-    cor: "bg-purple-600"
+    cor: "bg-purple-600",
+    imageUrl: "/cursos/ciee_cursos1.jpg"
   },
   {
     id: "fundacao-bradesco",
@@ -94,20 +105,12 @@ export const PLATAFORMAS_CURSOS: CursoPlataforma[] = [
   },
   {
     id: "dio",
-    nome: "Digital Innovation One",
-    url: "https://www.dio.me",
+    nome: "Eu Capacito",
+    url: "https://www.eucapacito.com.br/",
     categorias: ["Tecnologia"],
     descricao: "Cursos de programação e tecnologia gratuitos.",
     icone: Monitor,
-    cor: "bg-indigo-600"
-  },
-  {
-    id: "sest-senat",
-    nome: "SEST SENAT Digital",
-    url: "https://digital.sestsenat.org.br",
-    categorias: ["Saúde e Segurança", "Administração"],
-    descricao: "Cursos profissionalizantes gratuitos do SEST SENAT.",
-    icone: HeartPulse,
-    cor: "bg-blue-500"
+    cor: "bg-indigo-600",
+    imageUrl: "/cursos/eu_capacito.jpg"
   }
 ]
