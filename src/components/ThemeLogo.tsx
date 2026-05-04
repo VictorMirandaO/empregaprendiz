@@ -36,24 +36,28 @@ export function NavbarLogo({ className = "h-8 w-auto" }) {
   const currentTheme = theme === "system" ? systemTheme : theme
 
   if (isColorblind) {
-    return <img src="/logos/log_daltonico.png" alt="Emprega Aprendiz" className={`object-contain ${className}`} />
+    return <img src="/logos/log_daltonico.png" alt="Emprega Aprendiz" style={{ height: "36px", width: "auto" }} className={`object-contain ${className}`} />
   }
 
   if (currentTheme === "dark") {
-    return <img src="/logos/log_black-bg.png" alt="Emprega Aprendiz" className={`object-contain ${className}`} />
+    return <img src="/logos/log_black-bg.png" alt="Emprega Aprendiz" style={{ height: "36px", width: "auto" }} className={`object-contain ${className}`} />
   }
 
-  return <img src="/logos/log_white-bg.png" alt="Emprega Aprendiz" className={`object-contain ${className}`} />
+  return <img src="/logos/log_white-bg.png" alt="Emprega Aprendiz" style={{ height: "36px", width: "auto" }} className={`object-contain ${className}`} />
 }
 
 export function FooterLogo({ className = "h-12 w-auto" }) {
   return (
-    <div className={`relative ${className.includes('w-') ? className : 'w-12 h-12'}`}>
+    <div 
+      className={`relative ${className.includes('w-') ? className : 'w-12 h-12'}`}
+      style={{ position: 'relative', width: '48px', height: '48px', flexShrink: 0 }}
+    >
       <Image 
         src="/logos/log_mc-footer.png" 
         alt="Emprega Aprendiz - Footer" 
         fill
         sizes="48px"
+        style={{ objectFit: 'contain' }}
         className={`object-contain transition-all brightness-0 dark:brightness-100 dark:invert-0 ${className}`} 
       />
     </div>
