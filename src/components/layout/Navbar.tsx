@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Search, Info, Bot, User, Menu, X, Settings, LogOut, LayoutDashboard, BookOpen, Heart, Unlock } from "lucide-react"
+import { Search, Info, Bot, User, Menu, X, Settings, LogOut, LayoutDashboard, BookOpen, Heart, Unlock, Building2 } from "lucide-react"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/Button"
 import { motion, AnimatePresence } from "framer-motion"
@@ -27,7 +27,7 @@ export function Navbar() {
 
   const displayName = userType === "empresa" && empresaState ? empresaState.razaoSocial : (user?.displayName || (userType === "empresa" ? "Empresa" : "Aprendiz"))
   const displayEmail = userType === "empresa" && empresaState ? empresaState.emailCorporativo : user?.email
-  const displayAvatar = userType === "empresa" && empresaState?.logoUrl ? empresaState.logoUrl : (user?.photoURL || "/default-avatar.png")
+  const displayAvatar = userType === "empresa" && empresaState?.logoUrl ? empresaState.logoUrl : (user?.photoURL || "")
 
   // Links dinâmicos por tipo de usuário
   const navLinks = userType === "empresa" ? [
@@ -101,7 +101,13 @@ export function Navbar() {
               {user ? (
                 <div className="relative group">
                    <button className="flex items-center gap-2 px-1 py-1 pr-3 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] hover:bg-black/10 transition-colors">
-                      <img src={displayAvatar} alt="Avatar" className="w-8 h-8 rounded-full object-cover bg-white" />
+                      {displayAvatar ? (
+                        <img src={displayAvatar} alt="Avatar" className="w-8 h-8 rounded-full object-cover bg-white" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
+                           {userType === "empresa" ? <Building2 className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                        </div>
+                      )}
                       <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{displayName}</span>
                    </button>
                    {/* Dropdown Menu */}

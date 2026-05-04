@@ -130,7 +130,32 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {[
+            {(userType === "empresa" ? [
+              {
+                icon: CheckCircle2,
+                title: "Recrutamento Ativo",
+                desc: "Encontre os talentos ideais na nossa vitrine. Esqueça a triagem manual infinita: busque diretamente pelo que sua empresa precisa.",
+                color: "text-emerald-500",
+                bg: "bg-emerald-500/10",
+                border: "border-emerald-500/20"
+              },
+              {
+                icon: Bot,
+                title: "Match Inteligente",
+                desc: "Nossa tecnologia analisa o seu Perfil de Busca e destaca os jovens com as características e habilidades exatas que você procura.",
+                color: "text-[var(--color-primary)]",
+                bg: "bg-[var(--color-primary)]/10",
+                border: "border-[var(--color-primary)]/20"
+              },
+              {
+                icon: GraduationCap,
+                title: "Análise Descomplicada",
+                desc: "Visualize currículos já padronizados e organizados. Sem precisar baixar arquivos pesados ou interpretar formatos diferentes.",
+                color: "text-[var(--color-accent)]",
+                bg: "bg-[var(--color-accent)]/10",
+                border: "border-[var(--color-accent)]/20"
+              }
+            ] : [
               {
                 icon: CheckCircle2,
                 title: "Você é a Vitrine",
@@ -155,7 +180,7 @@ export default function Home() {
                 bg: "bg-[var(--color-accent)]/10",
                 border: "border-[var(--color-accent)]/20"
               }
-            ].map((feature, i) => (
+            ]).map((feature, i) => (
               <motion.div 
                 key={i}
                 initial={{ opacity: 0, y: 30 }}
@@ -196,12 +221,17 @@ export default function Home() {
                 {/* Linha vertical conectora */}
                 <div className="absolute left-[23px] top-10 bottom-10 w-0.5 bg-[var(--border-color)]"></div>
 
-                {[
+                {(userType === "empresa" ? [
+                  { title: "Defina o Perfil", desc: "Configure na sua conta quais características, habilidades e interesses você busca em um jovem." },
+                  { title: "Navegue na Vitrine", desc: "Explore nossa base de talentos e veja de imediato a porcentagem de Match de cada candidato." },
+                  { title: "Análise Detalhada", desc: "Abra o perfil dos jovens com maior compatibilidade e veja exatamente os critérios que eles atendem." },
+                  { title: "Desbloqueie o Contato", desc: "Encontrou o talento ideal? Desbloqueie o contato e inicie a contratação direto pelo WhatsApp." }
+                ] : [
                   { title: "Descoberta", desc: "Você entende a plataforma, lê dicas e tira dúvidas com a Apre sem precisar se cadastrar." },
                   { title: "Onboarding Simplificado", desc: "Cria seu perfil em 5 passos rápidos. Pergunta seu interesse, não seus defeitos." },
                   { title: "Sua Vitrine", desc: "Seu perfil ganha um nível e fica disponível para empresas que buscam talentos como você." },
                   { title: "Match Ativo", desc: "As empresas acessam a vitrine, encontram seu perfil e desbloqueiam seu contato diretamente." }
-                ].map((step, i) => (
+                ]).map((step, i) => (
                   <motion.div 
                     key={i}
                     initial={{ opacity: 0, x: -20 }}
@@ -253,10 +283,13 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto relative z-10 text-center">
           <h2 className="text-4xl md:text-6xl font-display font-bold mb-6 text-white text-balance">
-            Pronto para dar o primeiro passo?
+            {userType === "empresa" ? "Pronto para encontrar o talento ideal?" : "Pronto para dar o primeiro passo?"}
           </h2>
           <p className="text-xl md:text-2xl text-white/80 mb-10 max-w-2xl mx-auto">
-            Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora.
+            {userType === "empresa" 
+              ? "Cadastre sua empresa, defina o que você busca e comece a descobrir jovens promissores hoje mesmo."
+              : "Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora."
+            }
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>

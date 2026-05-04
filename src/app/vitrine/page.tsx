@@ -115,7 +115,9 @@ export default function VitrinePage() {
               Vitrine de <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Aprendizes</span>
             </h1>
             <p className="text-[var(--color-neutral-base)] mt-4 max-w-2xl text-lg">
-              Encontre jovens talentos prontos para transformar sua empresa. Use os filtros para refinar sua busca por área ou localização.
+              {userType === "jovem" 
+                ? "Conheça outros jovens talentos da plataforma. Mantenha seu perfil completo para se destacar e ser encontrado pelas empresas."
+                : "Encontre jovens talentos prontos para transformar sua empresa. Use os filtros para refinar sua busca por área ou localização."}
             </p>
           </div>
         </motion.div>

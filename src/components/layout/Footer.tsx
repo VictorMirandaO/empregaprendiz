@@ -1,10 +1,13 @@
+"use client"
+
 import * as React from "react"
 import Link from "next/link"
 import { FooterLogo } from "@/components/ThemeLogo"
 import { Instagram, Linkedin, Mail, MessageCircle } from "lucide-react"
-
+import { useAuth } from "@/contextos/AuthContext"
 
 export function Footer() {
+  const { userType } = useAuth()
   return (
     <footer className="w-full bg-[var(--surface)] border-t border-[var(--border-color)] pt-16 pb-8 px-4 mt-auto">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-[var(--border-color)] pb-12 mb-8">
@@ -47,9 +50,19 @@ export function Footer() {
           <h4 className="font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider text-sm">Plataforma</h4>
           <nav className="flex flex-col gap-3 text-sm font-medium text-[var(--color-neutral-base)]">
             <Link href="/vitrine" className="hover:text-[var(--color-primary)] transition-colors w-fit">Vitrine de Talentos</Link>
-            <Link href="/cursos" className="hover:text-[var(--color-primary)] transition-colors w-fit">Cursos Gratuitos</Link>
-            <Link href="/como-funciona" className="hover:text-[var(--color-primary)] transition-colors w-fit">Como Funciona</Link>
-            <Link href="/assistente" className="hover:text-[var(--color-primary)] transition-colors w-fit">Apre IA</Link>
+            {userType === "empresa" ? (
+              <>
+                <Link href="/menu-empresa" className="hover:text-[var(--color-primary)] transition-colors w-fit">Painel Administrativo</Link>
+                <Link href="/perfil-empresa" className="hover:text-[var(--color-primary)] transition-colors w-fit">Meu Perfil da Empresa</Link>
+                <Link href="/como-funciona" className="hover:text-[var(--color-primary)] transition-colors w-fit">Como Funciona</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/cursos" className="hover:text-[var(--color-primary)] transition-colors w-fit">Cursos Gratuitos</Link>
+                <Link href="/como-funciona" className="hover:text-[var(--color-primary)] transition-colors w-fit">Como Funciona</Link>
+                <Link href="/assistente" className="hover:text-[var(--color-primary)] transition-colors w-fit">Apre IA</Link>
+              </>
+            )}
           </nav>
         </div>
 

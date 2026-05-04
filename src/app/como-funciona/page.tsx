@@ -8,9 +8,38 @@ import { Button } from "@/components/ui/Button"
 import { useAuth } from "@/contextos/AuthContext"
 
 export default function ComoFunciona() {
-  const { user } = useAuth()
+  const { user, userType } = useAuth()
 
-  const steps = [
+  const steps = userType === "empresa" ? [
+    {
+      icon: UserPlus,
+      title: "1. Crie sua Conta de Empresa",
+      desc: "Preencha os dados da sua empresa de forma rápida. Nosso processo é focado em te levar rapidamente para a busca de talentos.",
+      color: "text-[var(--color-primary)]",
+      bgColor: "bg-[var(--color-primary)]/10"
+    },
+    {
+      icon: FileText,
+      title: "2. Defina o Perfil de Busca",
+      desc: "Diga-nos exatamente o que você procura: habilidades, interesses e região. Nosso algoritmo usará isso para calcular o Match.",
+      color: "text-purple-500",
+      bgColor: "bg-purple-500/10"
+    },
+    {
+      icon: Eye,
+      title: "3. Navegue na Vitrine",
+      desc: "Acesse a vitrine de jovens talentos. Os candidatos serão automaticamente ordenados com base na compatibilidade (Match) com o perfil que você definiu.",
+      color: "text-[var(--color-accent)]",
+      bgColor: "bg-[var(--color-accent)]/10"
+    },
+    {
+      icon: Send,
+      title: "4. Desbloqueie Contatos",
+      desc: "Encontrou o jovem perfeito? Favorite o perfil ou desbloqueie as informações de contato para chamá-lo diretamente no WhatsApp ou E-mail.",
+      color: "text-emerald-500",
+      bgColor: "bg-emerald-500/10"
+    }
+  ] : [
     {
       icon: UserPlus,
       title: "1. Crie seu Cadastro Único",
@@ -57,10 +86,16 @@ export default function ComoFunciona() {
               <span>Simples & Direto</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--foreground)] mb-6 tracking-tight">
-              A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Primeiro Emprego</span>
+              {userType === "empresa" ? (
+                <>A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Recrutamento Ágil</span></>
+              ) : (
+                <>A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Primeiro Emprego</span></>
+              )}
             </h1>
             <p className="text-xl md:text-2xl text-[var(--color-neutral-base)] max-w-2xl mx-auto font-medium">
-              Sem dor de cabeça. Desenhamos um processo intuitivo para que você foque no que importa: a entrevista.
+              {userType === "empresa" 
+                ? "Sem burocracia. Desenhamos um processo focado em te conectar rapidamente aos melhores talentos jovens."
+                : "Sem dor de cabeça. Desenhamos um processo intuitivo para que você foque no que importa: a entrevista."}
             </p>
           </motion.div>
         </div>
@@ -129,14 +164,16 @@ export default function ComoFunciona() {
             <CheckCircle2 className="w-10 h-10 text-emerald-500" />
           </div>
           <h2 className="text-3xl md:text-5xl font-bold font-display text-[var(--foreground)] mb-6">
-            Pronto para começar?
+            {userType === "empresa" ? "Pronto para recrutar?" : "Pronto para começar?"}
           </h2>
           <p className="text-xl text-[var(--color-neutral-base)] mb-8 max-w-2xl mx-auto font-medium">
-            Não perca tempo com portais confusos. Junte-se milhares de jovens que já estão traçando seu futuro.
+            {userType === "empresa"
+              ? "Não perca tempo com triagens manuais exaustivas. Junte-se às empresas parceiras e encontre o talento ideal."
+              : "Não perca tempo com portais confusos. Junte-se a milhares de jovens que já estão traçando seu futuro."}
           </p>
-          <Link href={user ? "/vitrine" : "/cadastro"}>
+          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>
             <Button size="lg" className="rounded-full px-10 h-14 font-bold text-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-white shadow-xl shadow-[var(--color-primary)]/20 transition-all hover:-translate-y-1">
-              Comece Agora <ArrowRight className="w-5 h-5 ml-2" />
+              {userType === "empresa" ? "Acessar Dashboard" : "Comece Agora"} <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>
         </motion.div>
