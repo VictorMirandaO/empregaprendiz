@@ -100,6 +100,17 @@ export default function EmpresaAuth() {
     e.preventDefault()
     setCadastroErro("")
 
+    const cleanNome = nomeEmpresa.trim()
+    const alphanumericCount = (cleanNome.match(/[a-zA-Z0-9À-ÿ]/g) || []).length
+    if (alphanumericCount < 2) {
+      setCadastroErro("O nome da empresa deve conter pelo menos 2 caracteres válidos.")
+      return
+    }
+    if (!/^[a-zA-Z0-9À-ÿ\s\-\.\&\'\,]+$/.test(cleanNome)) {
+      setCadastroErro("O nome da empresa contém caracteres inválidos.")
+      return
+    }
+
     if (email !== confirmaEmail) {
       setCadastroErro("Os e-mails não conferem.")
       return

@@ -144,7 +144,12 @@ export function CurriculoEditor({ dados, onChange, userId }: CurriculoEditorProp
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-neutral-base)] mb-1 block">Nome Completo</label>
-            <input type="text" value={dados.nomeCompleto} onChange={e => update({ nomeCompleto: e.target.value })}
+            <input type="text" value={dados.nomeCompleto} onChange={e => {
+                const val = e.target.value;
+                if (/^[a-zA-ZÀ-ÿ\s]*$/.test(val)) {
+                  update({ nomeCompleto: val });
+                }
+              }}
               placeholder="João Silva Santos"
               className="w-full h-10 px-3 rounded-lg border border-[var(--border-color)] bg-transparent text-[var(--foreground)] outline-none focus:border-[var(--color-primary)] transition-all text-sm" />
           </div>

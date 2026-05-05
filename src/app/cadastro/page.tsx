@@ -43,6 +43,18 @@ export default function Cadastro() {
     e.preventDefault()
     if (!termos) return
     setErrorMsg("")
+
+    const cleanNome = nome.trim()
+    const letterCount = (cleanNome.match(/[a-zA-ZÀ-ÿ]/g) || []).length
+    if (letterCount < 2) {
+      setErrorMsg("O nome deve conter pelo menos 2 letras.")
+      return
+    }
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(cleanNome)) {
+      setErrorMsg("O nome deve conter apenas letras e espaços.")
+      return
+    }
+
     setLoadingRegister(true)
     
     try {
