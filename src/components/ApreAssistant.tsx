@@ -75,6 +75,22 @@ export function ApreAssistant() {
 
     const userMsg = text.trim()
     setInput("")
+
+    if (!user) {
+      const userMessageCount = messages.filter(m => m.role === "user").length
+      if (userMessageCount >= 1) {
+        setMessages(prev => [
+          ...prev, 
+          { role: "user", content: userMsg },
+          { 
+            role: "assistant", 
+            content: "Por segurança, cadastre-se primeiro! 🔒\n\nPara te oferecer uma orientação mais precisa e manter todas as suas informações protegidas, eu preciso que você tenha um perfil. Assim eu consigo analisar suas habilidades e te dar dicas 100% personalizadas, além de garantir a sua privacidade.\n\n[Criar minha conta grátis](/entrar)" 
+          }
+        ])
+        return
+      }
+    }
+
     setMessages(prev => [...prev, { role: "user", content: userMsg }])
     setIsLoading(true)
 
