@@ -29,8 +29,19 @@ export function Navbar() {
   const displayEmail = userType === "empresa" && empresaState ? empresaState.emailCorporativo : user?.email
   const displayAvatar = userType === "empresa" && empresaState?.logoUrl ? empresaState.logoUrl : (user?.photoURL || "")
 
+  const [gatewayChoice, setGatewayChoice] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      const match = document.cookie.match(/(^| )gateway_choice=([^;]+)/)
+      if (match) setGatewayChoice(match[2])
+    }
+  }, [pathname]) // Re-check on route change if needed
+
+  const isEmpresaContext = userType === "empresa" || (!user && gatewayChoice === "empresa")
+
   // Links dinâmicos por tipo de usuário
-  const navLinks = userType === "empresa" ? [
+  const navLinks = isEmpresaContext ? [
     { href: "/", label: "Início", icon: Search },
     { href: "/vitrine", label: "Vitrine de Talentos", icon: Search },
     { href: "/perfil-empresa", label: "Dashboard", icon: User },
@@ -69,86 +80,92 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-2 lg:gap-6 px-1">
-            <div className="flex items-center gap-1.5 lg:gap-2 bg-black/[0.03] dark:bg-white/[0.03] rounded-full p-1.5 border border-black/5 dark:border-white/5">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`relative px-4 lg:px-5 py-2 rounded-full text-sm whitespace-nowrap font-semibold transition-colors ${
-                      isActive 
-                        ? "text-white bg-[var(--color-primary)] shadow-md" 
-                        : "text-[var(--color-neutral-base)] hover:text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                )
-              })}
+          {pathname !== '/selecao' && (
+            <div className="hidden md:flex items-center gap-2 lg:gap-6 px-1">
+              <div className="flex items-center gap-1.5 lg:gap-2 bg-black/[0.03] dark:bg-white/[0.03] rounded-full p-1.5 border border-black/5 dark:border-white/5">
+                {navLinks.map((link) => {
+                  const isActive = pathname === link.href
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`relative px-4 lg:px-5 py-2 rounded-full text-sm whitespace-nowrap font-semibold transition-colors ${
+                        isActive 
+                          ? "text-white bg-[var(--color-primary)] shadow-md" 
+                          : "text-[var(--color-neutral-base)] hover:text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/5"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Actions */}
           <div className="flex items-center gap-2 md:gap-3">
             <ThemeToggle />
-            <Link href="/configuracoes" className="hidden sm:flex p-2 rounded-full text-[var(--color-neutral-base)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-              <Settings className="w-5 h-5" />
-            </Link>
-            
-            <div className="hidden sm:block">
-              {user ? (
-                <div className="relative group">
-                   <button className="flex items-center gap-2 px-1 py-1 pr-3 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] hover:bg-black/10 transition-colors">
-                      {displayAvatar ? (
-                        <img src={displayAvatar} alt="Avatar" className="w-8 h-8 rounded-full object-cover bg-white" />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
-                           {userType === "empresa" ? <Building2 className="w-4 h-4" /> : <User className="w-4 h-4" />}
-                        </div>
-                      )}
-                      <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{displayName}</span>
-                   </button>
-                   {/* Dropdown Menu */}
-                   <div className="absolute right-0 mt-2 w-56 py-2 bg-[var(--surface)] border border-[var(--border-color)] shadow-2xl rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                      <div className="px-4 py-2 border-b border-[var(--border-color)] mb-2">
-                        <p className="text-sm font-bold text-[var(--foreground)] truncate">{displayName}</p>
-                        <p className="text-xs text-[var(--color-neutral-base)] truncate">{displayEmail}</p>
-                      </div>
-                      
-                      {userType === "empresa" ? (
-                        <Link href="/perfil-empresa" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-accent)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
-                          <User className="w-4 h-4" /> Meu Perfil
-                        </Link>
-                      ) : (
-                        <Link href="/perfil" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-primary)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
-                          <User className="w-4 h-4" /> Meu Perfil
-                        </Link>
-                      )}
-                      
-                      <button onClick={logOut} className="w-full flex items-center gap-3 px-4 py-2 mt-1 hover:bg-red-500/10 text-red-500 transition-colors text-sm font-medium text-left">
-                        <LogOut className="w-4 h-4" /> Sair da Conta
-                      </button>
-                   </div>
-                </div>
-              ) : (
-                <Link href="/entrar">
-                  <Button variant="primary" size="sm" className="gap-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white border-0 shadow-md h-10 px-6 rounded-full font-bold">
-                    <User className="w-4 h-4" />
-                    <span>Entrar</span>
-                  </Button>
+            {pathname !== '/selecao' && (
+              <>
+                <Link href="/configuracoes" className="hidden sm:flex p-2 rounded-full text-[var(--color-neutral-base)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                  <Settings className="w-5 h-5" />
                 </Link>
-              )}
-            </div>
-            {/* Mobile Menu Toggle */}
-            <button 
-              className="md:hidden p-2 rounded-full bg-black/5 dark:bg-white/5 text-[var(--foreground)] hover:bg-black/10 transition-colors"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Abrir menu"
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+                
+                <div className="hidden sm:block">
+                  {user ? (
+                    <div className="relative group">
+                       <button className="flex items-center gap-2 px-1 py-1 pr-3 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] hover:bg-black/10 transition-colors">
+                          {displayAvatar ? (
+                            <img src={displayAvatar} alt="Avatar" className="w-8 h-8 rounded-full object-cover bg-white" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
+                               {userType === "empresa" ? <Building2 className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                            </div>
+                          )}
+                          <span className="text-sm font-semibold max-w-[100px] truncate text-[var(--foreground)]">{displayName}</span>
+                       </button>
+                       {/* Dropdown Menu */}
+                       <div className="absolute right-0 mt-2 w-56 py-2 bg-[var(--surface)] border border-[var(--border-color)] shadow-2xl rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                          <div className="px-4 py-2 border-b border-[var(--border-color)] mb-2">
+                            <p className="text-sm font-bold text-[var(--foreground)] truncate">{displayName}</p>
+                            <p className="text-xs text-[var(--color-neutral-base)] truncate">{displayEmail}</p>
+                          </div>
+                          
+                          {userType === "empresa" ? (
+                            <Link href="/perfil-empresa" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-accent)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
+                              <User className="w-4 h-4" /> Meu Perfil
+                            </Link>
+                          ) : (
+                            <Link href="/perfil" className="flex items-center gap-3 px-4 py-2 hover:bg-[var(--color-primary)]/10 text-[var(--foreground)] transition-colors text-sm font-medium">
+                              <User className="w-4 h-4" /> Meu Perfil
+                            </Link>
+                          )}
+                          
+                          <button onClick={logOut} className="w-full flex items-center gap-3 px-4 py-2 mt-1 hover:bg-red-500/10 text-red-500 transition-colors text-sm font-medium text-left">
+                            <LogOut className="w-4 h-4" /> Sair da Conta
+                          </button>
+                       </div>
+                    </div>
+                  ) : (
+                    <Link href="/entrar">
+                      <Button variant="primary" size="sm" className="gap-2 bg-[var(--color-accent)] hover:bg-[var(--color-accent)]/90 text-white border-0 shadow-md h-10 px-6 rounded-full font-bold">
+                        <User className="w-4 h-4" />
+                        <span>Entrar</span>
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+                {/* Mobile Menu Toggle */}
+                <button 
+                  className="md:hidden p-2 rounded-full bg-black/5 dark:bg-white/5 text-[var(--foreground)] hover:bg-black/10 transition-colors"
+                  onClick={() => setIsOpen(!isOpen)}
+                  aria-label="Abrir menu"
+                >
+                  {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
+              </>
+            )}
           </div>
         </motion.nav>
       </div>

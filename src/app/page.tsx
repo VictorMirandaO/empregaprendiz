@@ -23,6 +23,16 @@ export default function Home() {
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
   const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.95])
 
+  const [gatewayChoice, setGatewayChoice] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      const match = document.cookie.match(/(^| )gateway_choice=([^;]+)/)
+      if (match) setGatewayChoice(match[2])
+    }
+  }, [])
+
+  const isEmpresaContext = userType === "empresa" || (!user && gatewayChoice === "empresa")
+
   return (
     <div className="flex flex-col min-h-screen bg-[var(--background)]">
       {/* Hero Section */}
@@ -76,14 +86,14 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-12 flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-lg mx-auto"
         >
-          <Link href={userType === "empresa" ? "/perfil-empresa" : "/vitrine"} className="w-full sm:w-auto">
+          <Link href={isEmpresaContext ? "/perfil-empresa" : "/vitrine"} className="w-full sm:w-auto">
             <Button size="lg" className="w-full h-14 px-8 text-lg shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-shadow">
-              {userType === "empresa" ? "Acessar Dashboard" : "Explorar Vitrine"}
+              {isEmpresaContext ? "Acessar Dashboard" : "Explorar Vitrine"}
             </Button>
           </Link>
-          <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/perfil" : "/entrar")} className="w-full sm:w-auto">
+          <Link href={isEmpresaContext ? "/menu-empresa" : (user ? "/perfil" : "/entrar")} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              {userType === "empresa" ? "Acessar Painel" : (user ? "Meu Currículo / Perfil" : "Criar Perfil")}
+              {isEmpresaContext ? "Acessar Painel" : (user ? "Meu Currículo / Perfil" : "Criar Perfil")}
             </Button>
           </Link>
         </motion.div>
@@ -130,7 +140,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {(userType === "empresa" ? [
+            {(isEmpresaContext ? [
               {
                 icon: CheckCircle2,
                 title: "Recrutamento Ativo",
@@ -221,7 +231,7 @@ export default function Home() {
                 {/* Linha vertical conectora */}
                 <div className="absolute left-[23px] top-10 bottom-10 w-0.5 bg-[var(--border-color)]"></div>
 
-                {(userType === "empresa" ? [
+                {(isEmpresaContext ? [
                   { title: "Defina o Perfil", desc: "Configure na sua conta quais características, habilidades e interesses você busca em um jovem." },
                   { title: "Navegue na Vitrine", desc: "Explore nossa base de talentos e veja de imediato a porcentagem de Match de cada candidato." },
                   { title: "Análise Detalhada", desc: "Abra o perfil dos jovens com maior compatibilidade e veja exatamente os critérios que eles atendem." },
@@ -283,18 +293,18 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto relative z-10 text-center">
           <h2 className="text-4xl md:text-6xl font-display font-bold mb-6 text-white text-balance">
-            {userType === "empresa" ? "Pronto para encontrar o talento ideal?" : "Pronto para dar o primeiro passo?"}
+            {isEmpresaContext ? "Pronto para encontrar o talento ideal?" : "Pronto para dar o primeiro passo?"}
           </h2>
           <p className="text-xl md:text-2xl text-white/80 mb-10 max-w-2xl mx-auto">
-            {userType === "empresa" 
+            {isEmpresaContext 
               ? "Cadastre sua empresa, defina o que você busca e comece a descobrir jovens promissores hoje mesmo."
               : "Não custa nada e pode mudar o rumo da sua carreira. Cadastre-se e monte seu currículo agora."
             }
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/entrar")}>
+            <Link href={isEmpresaContext ? "/perfil-empresa" : (user ? "/vitrine" : "/entrar")}>
               <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
-                {userType === "empresa" ? "Acessar Dashboard" : (user ? "Explorar Vitrine" : "Criar Perfil")}
+                {isEmpresaContext ? "Acessar Dashboard" : (user ? "Explorar Vitrine" : "Criar Perfil")}
               </Button>
             </Link>
             <Link href="/como-funciona">

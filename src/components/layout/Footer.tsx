@@ -3,11 +3,27 @@
 import * as React from "react"
 import Link from "next/link"
 import { FooterLogo } from "@/components/ThemeLogo"
+import { usePathname } from "next/navigation"
 import { Instagram, Linkedin, Mail, MessageCircle } from "lucide-react"
 import { useAuth } from "@/contextos/AuthContext"
 
 export function Footer() {
-  const { userType } = useAuth()
+  const { user, userType } = useAuth()
+  const pathname = usePathname()
+  
+  const [gatewayChoice, setGatewayChoice] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      const match = document.cookie.match(/(^| )gateway_choice=([^;]+)/)
+      if (match) setGatewayChoice(match[2])
+    }
+  }, [pathname])
+
+  if (pathname === '/selecao') return null
+
+  const isEmpresaContext = userType === "empresa" || (!user && gatewayChoice === "empresa")
+
   return (
     <footer className="w-full bg-[var(--surface)] border-t border-[var(--border-color)] pt-16 pb-8 px-4 mt-auto">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-[var(--border-color)] pb-12 mb-8">
@@ -50,7 +66,7 @@ export function Footer() {
           <h4 className="font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider text-sm">Plataforma</h4>
           <nav className="flex flex-col gap-3 text-sm font-medium text-[var(--color-neutral-base)]">
             <Link href="/vitrine" className="hover:text-[var(--color-primary)] transition-colors w-fit">Vitrine de Talentos</Link>
-            {userType === "empresa" ? (
+            {isEmpresaContext ? (
               <>
                 <Link href="/menu-empresa" className="hover:text-[var(--color-primary)] transition-colors w-fit">Painel Administrativo</Link>
                 <Link href="/perfil-empresa" className="hover:text-[var(--color-primary)] transition-colors w-fit">Meu Perfil da Empresa</Link>

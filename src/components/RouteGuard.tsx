@@ -15,6 +15,15 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (loading) return
 
+    // Gateway protection
+    if (typeof document !== 'undefined') {
+      const hasChoice = document.cookie.includes('gateway_choice=')
+      if (!hasChoice && pathname !== '/selecao') {
+        router.push('/selecao')
+        return
+      }
+    }
+
     // Proteção para Empresa acessando rotas de Jovem
     if (userType === "empresa") {
       const isRotaJovem = ROTAS_SOMENTE_JOVEM.some(rota => {

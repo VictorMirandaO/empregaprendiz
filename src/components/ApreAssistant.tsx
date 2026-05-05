@@ -16,16 +16,23 @@ type Message = {
 
 export function ApreAssistant() {
   const pathname = usePathname()
-  const { userType } = useAuth()
+  const { user, userType } = useAuth()
   
+  const [gatewayChoice, setGatewayChoice] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      const match = document.cookie.match(/(^| )gateway_choice=([^;]+)/)
+      if (match) setGatewayChoice(match[2])
+    }
+  }, [pathname])
+
   // Decide se mostra o modo empresa baseado no tipo de usuário ou na rota
-  const isEmpresaRoute = userType === "empresa" || pathname.startsWith("/menu-empresa") || pathname.startsWith("/perfil-empresa")
+  const isEmpresaRoute = userType === "empresa" || (!user && gatewayChoice === "empresa") || pathname.startsWith("/menu-empresa") || pathname.startsWith("/perfil-empresa")
 
   const [isOpen, setIsOpen] = React.useState(false)
   const [messages, setMessages] = React.useState<Message[]>([])
   const [curriculo, setCurriculo] = React.useState<any | null>(null)
-  
-  const { user } = useAuth()
 
   React.useEffect(() => {
     if (user && userType === "jovem") {
@@ -126,6 +133,8 @@ export function ApreAssistant() {
   ]
 
   const suggestions = isEmpresaRoute ? suggestionsEmpresa : suggestionsJovem
+
+  if (pathname === '/selecao') return null;
 
   return (
     <>

@@ -10,7 +10,17 @@ import { useAuth } from "@/contextos/AuthContext"
 export default function ComoFunciona() {
   const { user, userType } = useAuth()
 
-  const steps = userType === "empresa" ? [
+  const [gatewayChoice, setGatewayChoice] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      const match = document.cookie.match(/(^| )gateway_choice=([^;]+)/)
+      if (match) setGatewayChoice(match[2])
+    }
+  }, [])
+
+  const isEmpresaContext = userType === "empresa" || (!user && gatewayChoice === "empresa")
+
+  const steps = isEmpresaContext ? [
     {
       icon: UserPlus,
       title: "1. Crie sua Conta de Empresa",
@@ -86,14 +96,14 @@ export default function ComoFunciona() {
               <span>Simples & Direto</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--foreground)] mb-6 tracking-tight">
-              {userType === "empresa" ? (
+              {isEmpresaContext ? (
                 <>A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Recrutamento Ágil</span></>
               ) : (
                 <>A jornada do <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]">Primeiro Emprego</span></>
               )}
             </h1>
             <p className="text-xl md:text-2xl text-[var(--color-neutral-base)] max-w-2xl mx-auto font-medium">
-              {userType === "empresa" 
+              {isEmpresaContext 
                 ? "Sem burocracia. Desenhamos um processo focado em te conectar rapidamente aos melhores talentos jovens."
                 : "Sem dor de cabeça. Desenhamos um processo intuitivo para que você foque no que importa: a entrevista."}
             </p>
@@ -164,16 +174,16 @@ export default function ComoFunciona() {
             <CheckCircle2 className="w-10 h-10 text-emerald-500" />
           </div>
           <h2 className="text-3xl md:text-5xl font-bold font-display text-[var(--foreground)] mb-6">
-            {userType === "empresa" ? "Pronto para recrutar?" : "Pronto para começar?"}
+            {isEmpresaContext ? "Pronto para recrutar?" : "Pronto para começar?"}
           </h2>
           <p className="text-xl text-[var(--color-neutral-base)] mb-8 max-w-2xl mx-auto font-medium">
-            {userType === "empresa"
+            {isEmpresaContext
               ? "Não perca tempo com triagens manuais exaustivas. Junte-se às empresas parceiras e encontre o talento ideal."
               : "Não perca tempo com portais confusos. Junte-se a milhares de jovens que já estão traçando seu futuro."}
           </p>
-          <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>
+          <Link href={isEmpresaContext ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>
             <Button size="lg" className="rounded-full px-10 h-14 font-bold text-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 text-white shadow-xl shadow-[var(--color-primary)]/20 transition-all hover:-translate-y-1">
-              {userType === "empresa" ? "Acessar Dashboard" : "Comece Agora"} <ArrowRight className="w-5 h-5 ml-2" />
+              {isEmpresaContext ? "Acessar Dashboard" : "Comece Agora"} <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>
         </motion.div>
