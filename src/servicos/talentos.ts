@@ -256,6 +256,10 @@ export async function buscarTalentosVitrine(
 
     snapshot.forEach((docSnap) => {
       const data = docSnap.data() as CurriculoData;
+
+      // Ignora perfis sem nome (conta deletada ou incompleta)
+      if (!data.nomeCompleto || data.nomeCompleto.trim() === "") return;
+
       const matchScore = perfilBusca ? calcularMatch(perfilBusca, data).score : undefined;
 
       talentos.push({
@@ -265,7 +269,6 @@ export async function buscarTalentosVitrine(
         areasInteresse: data.areasInteresse || [],
         habilidades: data.habilidades || [],
         resumo: data.resumo || "",
-        // Respeita a preferência do jovem de exibir ou não a foto
         fotoPerfil: data.mostrarFotoNaVitrine ? ((data as any).fotoPerfil || (data as any).fotoUrl || (data as any).foto) : undefined,
         matchScore
       });

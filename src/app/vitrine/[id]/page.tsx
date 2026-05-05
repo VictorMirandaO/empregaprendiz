@@ -237,7 +237,7 @@ export default function TalentoDetalhesPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-8">
           {/* Habilidades */}
-          {talento.habilidades.length > 0 && (
+          {(talento.habilidades?.length ?? 0) > 0 && (
             <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-3xl p-6">
               <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
                 <Star className="w-5 h-5 text-[var(--color-primary)]" />
@@ -254,7 +254,7 @@ export default function TalentoDetalhesPage() {
           )}
 
           {/* Experiências e Cursos ficariam aqui (se houver) */}
-          {talento.experiencias.length > 0 && (
+          {(talento.experiencias?.length ?? 0) > 0 && (
             <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-3xl p-6">
               <h3 className="font-bold text-lg mb-4">Experiência</h3>
               <div className="space-y-4">
