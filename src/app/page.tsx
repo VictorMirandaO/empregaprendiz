@@ -81,9 +81,9 @@ export default function Home() {
               {userType === "empresa" ? "Acessar Dashboard" : "Explorar Vitrine"}
             </Button>
           </Link>
-          <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/perfil" : "/cadastro")} className="w-full sm:w-auto">
+          <Link href={userType === "empresa" ? "/menu-empresa" : (user ? "/perfil" : "/entrar")} className="w-full sm:w-auto">
             <Button variant="outline" size="lg" className="w-full h-14 px-8 text-lg bg-black/5 dark:bg-white/5 border-transparent hover:border-[var(--color-primary)]/50">
-              {userType === "empresa" ? "Acessar Painel" : (user ? "Meu Currículo / Perfil" : "Criar Perfil Jovem")}
+              {userType === "empresa" ? "Acessar Painel" : (user ? "Meu Currículo / Perfil" : "Criar Perfil")}
             </Button>
           </Link>
         </motion.div>
@@ -292,9 +292,9 @@ export default function Home() {
             }
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/cadastro")}>
+            <Link href={userType === "empresa" ? "/perfil-empresa" : (user ? "/vitrine" : "/entrar")}>
               <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg font-black bg-white !text-[var(--color-primary)] border-none hover:bg-zinc-100 transition-colors shadow-xl">
-                {userType === "empresa" ? "Acessar Dashboard" : (user ? "Explorar Vitrine" : "Criar Perfil Jovem")}
+                {userType === "empresa" ? "Acessar Dashboard" : (user ? "Explorar Vitrine" : "Criar Perfil")}
               </Button>
             </Link>
             <Link href="/como-funciona">
