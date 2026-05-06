@@ -32,7 +32,7 @@ export default function Selecao() {
             <NavbarLogo className="scale-[2.5] origin-center drop-shadow-xl" />
           </div>
           <h1 className="text-3xl md:text-5xl font-display font-black text-[var(--foreground)] tracking-tight">
-            Bem-vindo ao Emprega Aprendiz
+            Bem-vindo ao EmpregAprendiz
           </h1>
           <p className="text-xl md:text-2xl text-[var(--color-neutral-base)] mt-4 max-w-2xl mx-auto">
             Selecione o seu perfil para entrar na plataforma

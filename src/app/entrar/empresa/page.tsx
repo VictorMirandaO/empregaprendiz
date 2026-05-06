@@ -325,6 +325,8 @@ export default function EmpresaAuth() {
                       value={segmento}
                       onChange={setSegmento}
                       options={[
+                        { label: "Transporte", value: "Transporte" },
+                        { label: "Administração", value: "Administracao" },
                         { label: "Tecnologia / TI", value: "Tecnologia" },
                         { label: "Comércio / Varejo", value: "Comercio" },
                         { label: "Indústria", value: "Industria" },

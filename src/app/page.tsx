@@ -52,7 +52,7 @@ export default function Home() {
         >
           <Landmark className="w-4 h-4 group-hover:text-purple-500 transition-colors duration-300" />
           <span className="group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:via-purple-500 group-hover:to-[var(--color-primary)] transition-all duration-500">
-            Iniciativa SEST SENAT Serra Verde • MG
+            Projeto feito para o InovAprendiz • SEST SENAT
           </span>
         </motion.div>
 
